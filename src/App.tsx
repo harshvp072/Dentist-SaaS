@@ -38,6 +38,7 @@ import { AnalyticsPage }        from '@/pages/analytics/AnalyticsPage'
 import { InventoryPage }        from '@/pages/inventory/InventoryPage'
 import { FollowUpsPage }        from '@/pages/followups/FollowUpsPage'
 import { ReportsPage }          from '@/pages/reports/ReportsPage'
+import { PackagesPage }         from '@/pages/packages/PackagesPage'
 import { SubscriptionPage }     from '@/pages/settings/SubscriptionPage'
 import { ClinicSettingsPage }   from '@/pages/settings/ClinicSettingsPage'
 import { AccountSettingsPage }  from '@/pages/settings/AccountSettingsPage'
@@ -159,6 +160,7 @@ export default function App() {
           <Route path="/staff"     element={<StaffPage />} />
           <Route path="/inventory" element={<InventoryPage />} />
           <Route path="/reports"   element={<ReportsPage />} />
+          <Route path="/packages"  element={<PackagesPage />} />
 
           {/* Settings */}
           <Route path="/settings/clinic"        element={<ClinicSettingsPage />} />

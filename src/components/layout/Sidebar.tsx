@@ -8,7 +8,7 @@ import {
   LayoutDashboard, Users, CalendarDays, Stethoscope, FileText,
   Receipt, CreditCard, TrendingDown, Bell,
   BarChart3, ClipboardList, Settings, Plug,
-  ChevronLeft, ChevronRight, Zap,
+  ChevronLeft, ChevronRight, Zap, Tag,
 } from 'lucide-react'
 
 interface NavItem  { label: string; href: string; icon: React.ComponentType<{ className?: string }> }
@@ -36,6 +36,7 @@ const STAFF_NAV: NavGroup[] = [
       { label: 'Invoices',  href: '/invoices',  icon: Receipt },
       { label: 'Payments',  href: '/payments',  icon: CreditCard },
       { label: 'Expenses',  href: '/expenses',  icon: TrendingDown },
+      { label: 'Packages',  href: '/packages',  icon: Tag },
     ],
   },
   {
