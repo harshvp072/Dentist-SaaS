@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://img.shields.io/badge/DentFlow-Dental%20SaaS-0d9488?style=for-the-badge&logo=data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJ3aGl0ZSI+PHBhdGggZD0iTTEyIDJjLTIuNzkgMC01IDIuMjQtNSA1IDAgMi42NiAxLjk2IDQuODMgNC41IDUuMzFWMjBoMXYtNy42OUMxNS4wNCA2LjgzIDE3IDQuNjYgMTcgMmMwLTIuNzYtMi4yNC01LTUtNXoiLz48L3N2Zz4=" alt="DentFlow" />
+<img src="https://img.shields.io/badge/DentFlow-Dental%20SaaS-0d9488?style=for-the-badge" alt="DentFlow" />
 
 # DentFlow
 
@@ -23,38 +23,91 @@
 
 ## 🦷 What is DentFlow?
 
-DentFlow is a **subscription-based, multi-tenant SaaS platform** built specifically for dental clinics in Faridabad, Haryana, and across India. It goes beyond basic appointment booking — it's a complete clinic operating system.
+DentFlow is a **subscription-based, multi-tenant SaaS platform** built specifically for independent dentists and dental clinics in Faridabad, Haryana, and across India. It is optimised for the **solo starting dentist** — one doctor, no extra staff, needs to manage everything quickly between patients.
 
 Each registered clinic gets its own **fully isolated workspace** with patient records, appointments, billing, prescriptions, and a customisable public website, all secured by database-level Row Level Security.
 
 ---
 
-## ✨ Key Features
+## ✨ What's Built
 
-### 🏥 Clinic Management
-- **Patient Management** — Complete patient profiles with medical history, allergies, dental records, and document uploads
-- **Appointment Calendar** — Interactive day/week/month view with overlap prevention
-- **Treatment Module** — Dental chart (odontogram), treatment catalogue, and progress tracking
-- **Digital Prescriptions** — Generate PDF prescriptions with clinic branding
+### 🏥 Patient Management
+- **Quick Book** — book a patient + appointment together in one form (20 seconds)
+- 3-step patient registration with duplicate phone detection
+- Full patient profile: medical history, allergies, blood group, emergency contact
+- 4-tab patient view: Overview, Appointments, Treatments, Invoices
+- Patient list with live search by name or phone
 
-### 💰 Financial Management
-- **Invoicing** — Multi-item invoices with discounts, GST, and partial payments
-- **Payment Tracking** — Cash, UPI, card, and bank transfer support
-- **Expense Management** — Categorised clinic expense recording
-- **Financial Dashboard** — Daily/monthly revenue, outstanding balances, net income
+### 📅 Appointment Management
+- Day and week calendar views with colour-coded status
+- Appointment detail page with one-click status transitions (Scheduled → Confirmed → Arrived → In Progress → Completed)
+- Overlap prevention per doctor
+- Quick links to invoice, prescription, and treatment from appointment
 
-### 📈 Business Growth
-- **Public Clinic Page** — `dentflow.in/clinic/your-clinic` — no-code website builder
-- **WhatsApp Automation** — Appointment reminders, follow-ups, birthday greetings
-- **Patient Retention** — Automated recall for cleaning, check-ups, and pending treatments
-- **Analytics** — Charts and reports for treatment popularity, doctor performance, and revenue
+### 🦷 Clinical
+- **Treatments** — catalogue with status tracking (Recommended → Completed)
+- **Prescriptions** — multi-medicine digital prescriptions with **PDF print/save** via browser
+- Treatment categories with estimated vs actual cost tracking
 
-### 🔒 Security & Multi-Tenancy
-- **Row Level Security** on all 17 database tables
+### 💰 Finance
+- **Invoices** — multi-line item invoices with discount and auto-generated numbers
+- **Treatment Packages** — bundle treatments at a discounted price (e.g. Cleaning + Polishing = ₹1,200)
+  - Apply **multiple packages** to one invoice — items append, not replace
+  - Removable package tags with savings display
+- **Payments** — record against open invoices, auto-updates balance and status
+- **Expenses** — categorised clinic expense tracking with monthly summary
+- INR currency throughout, Indian date formatting
+
+### 📈 Growth & Analytics
+- **Analytics** — revenue trend, daily appointments, patient growth, treatment pie chart
+  - 30-day / 90-day / 12-month range filter
+- **Follow-ups** — schedule WhatsApp/email/SMS reminders with message templates
+- **Reports** — Revenue, Patients, Appointments, Expenses with CSV export
+
+### 🌐 Public Clinic Page
+- Clinic website builder at `/settings → Clinic Website`
+- Publish/unpublish toggle, tagline, about text, doctor bio, Google Maps embed
+- SEO title and meta description
+- One-click WhatsApp share button
+
+### ⭐ Reviews
+- Collect and approve patient testimonials
+- Published reviews auto-appear on public clinic page
+- Shareable link for patients + WhatsApp share
+
+### 🔐 Security & Multi-Tenancy
+- **Row Level Security** on all 19 database tables
 - Complete **data isolation** — Clinic A can never read Clinic B's data
-- **Role-based access** — Owner, Dentist, Receptionist, Staff
-- **Audit logs** for all sensitive operations
-- **DPDP Act** compliant architecture
+- Role-based sidebar: `clinic_owner/dentist` see full menu, `receptionist` sees limited menu
+- **Audit trail** ready
+
+---
+
+## 👨‍⚕️ Two Separate Portals
+
+### Clinic Dashboard (Dentist / Staff)
+Full-featured management interface with sidebar navigation.
+
+### Patient Portal (`/patient/*`)
+A clean, mobile-first portal for patients to:
+- Register at `yourapp.com/patient/register?clinic=your-clinic-slug`
+- Book appointments (self-service)
+- View their own appointment history
+- View and track their own invoices
+- Patients **cannot** access any clinical, financial, or staff data
+
+---
+
+## 🗂️ Navigation (Solo Dentist View)
+
+```
+OVERVIEW       Dashboard
+CLINIC         Patients · Appointments · ⚡ Quick Book · Treatments · Prescriptions
+FINANCE        Invoices · Payments · Expenses · Packages
+GROWTH         Follow-ups · Analytics
+REPORTS        Reports
+SETTINGS       Clinic Profile · Subscription · Integrations · Account
+```
 
 ---
 
@@ -62,16 +115,15 @@ Each registered clinic gets its own **fully isolated workspace** with patient re
 
 | Layer | Technology |
 |---|---|
-| Frontend | React 18, TypeScript, Vite |
-| Styling | Tailwind CSS, shadcn/ui |
-| State Management | TanStack Query |
-| Forms | React Hook Form + Zod |
+| Frontend | React 18, TypeScript 5, Vite |
+| Styling | Tailwind CSS, shadcn/ui components |
+| State Management | TanStack Query v5 |
+| Forms | React Hook Form + Zod validation |
 | Charts | Recharts |
 | Backend | Supabase (PostgreSQL, Auth, Storage, Edge Functions) |
 | Payments | Razorpay (Indian payment gateway) |
-| Messaging | WhatsApp Business Cloud API |
-| Maps | Google Maps Embed API |
-| PDF | Supabase Edge Functions + PDF generation |
+| Messaging | WhatsApp Business Cloud API (integration-ready) |
+| PDF | Browser print API (no external library) |
 
 ---
 
@@ -87,105 +139,110 @@ Each registered clinic gets its own **fully isolated workspace** with patient re
 
 ---
 
+## 🗄️ Database
+
+**19 tables** with full RLS on every one:
+
+`profiles` · `clinics` · `clinic_members` · `subscription_plans` · `subscriptions` · `patients` · `appointments` · `treatments` · `invoices` · `invoice_items` · `payments` · `prescriptions` · `prescription_items` · `expenses` · `inventory_items` · `follow_up_reminders` · `support_tickets` · `audit_logs` · `clinic_website_settings` · `treatment_packages`
+
+---
+
 ## 🚀 Getting Started
 
 ### Prerequisites
-
 - Node.js 18+
 - A [Supabase](https://supabase.com) project (free tier works)
-- npm or pnpm
 
-### 1. Clone the repository
-
+### 1. Clone
 ```bash
 git clone https://github.com/harshvp072/Dentist-SaaS.git
 cd Dentist-SaaS
 ```
 
-### 2. Install dependencies
-
+### 2. Install
 ```bash
 npm install
 ```
 
-### 3. Configure environment variables
-
+### 3. Configure environment
 ```bash
 cp .env.example .env
 ```
-
-Open `.env` and fill in:
-
+Fill in:
 ```env
 VITE_SUPABASE_URL=https://your-project-id.supabase.co
 VITE_SUPABASE_ANON_KEY=your-anon-key
 VITE_RAZORPAY_KEY_ID=rzp_test_xxxxxx
 ```
 
-### 4. Set up the database
+### 4. Run SQL migrations in order
 
-In your Supabase project → SQL Editor, run these in order:
+Go to **Supabase → SQL Editor** and run each file:
 
-```
-supabase/migrations/001_initial_schema.sql
-supabase/migrations/002_rls_policies.sql
-```
+| File | Purpose |
+|---|---|
+| `001_initial_schema.sql` | All 19 tables, indexes, triggers |
+| `002_rls_policies.sql` | Row Level Security policies |
+| `003_fix_rls_recursion.sql` | Fix clinic_members policy recursion |
+| `004_fix_signup_trigger.sql` | Robust handle_new_user trigger |
+| `007_grant_permissions.sql` | GRANT to authenticated/anon roles |
+| `008_patient_portal.sql` | Patient role + user_id on patients |
+| `009_fix_signup_trigger_role.sql` | Trigger respects role metadata |
+| `010_treatment_packages.sql` | Treatment packages table |
 
-### 5. Start the development server
-
+### 5. Start
 ```bash
 npm run dev
 ```
 
-Open [http://localhost:5173](http://localhost:5173) and register your first clinic.
+Open [http://localhost:5173](http://localhost:5173) → **Create clinic** → start managing patients.
 
 ---
 
 ## 📁 Project Structure
 
 ```
-dentist/
-├── src/
-│   ├── components/
-│   │   ├── layout/          # Sidebar, TopBar, AppLayout
-│   │   └── ui/              # shadcn/ui components
-│   ├── contexts/
-│   │   └── AuthContext.tsx  # Auth + clinic session
-│   ├── lib/
-│   │   ├── supabase.ts      # Supabase client
-│   │   └── utils.ts         # formatINR, formatDate, cn()
-│   ├── pages/
-│   │   ├── auth/            # Login, Register
-│   │   ├── dashboard/       # Main dashboard
-│   │   ├── patients/        # Patient management
-│   │   ├── appointments/    # Appointment calendar
-│   │   └── settings/        # Subscription, clinic profile
-│   ├── types/
-│   │   └── database.ts      # Full Supabase type definitions
-│   └── App.tsx              # Route definitions
-├── supabase/
-│   └── migrations/
-│       ├── 001_initial_schema.sql
-│       └── 002_rls_policies.sql
-├── docs/
-│   ├── WORKFLOW.md          # Application workflow guide
-│   ├── DATABASE_AND_API.md  # Schema + API reference
-│   └── FEATURES.md          # Complete feature inventory
-├── .env.example
-└── README.md
+src/
+├── components/
+│   ├── layout/          # Sidebar, TopBar, AppLayout, PatientLayout
+│   └── ui/              # shadcn/ui components (Button, Card, Badge…)
+├── contexts/
+│   └── AuthContext.tsx  # Auth + clinic session + patient portal support
+├── lib/
+│   ├── supabase.ts       # Typed Supabase client
+│   ├── utils.ts          # formatINR, formatDate, getInitials…
+│   └── printPrescription.ts  # Browser print-to-PDF for prescriptions
+├── pages/
+│   ├── analytics/        # Revenue, appointments, patient growth charts
+│   ├── appointments/     # Calendar, Book, Quick Book, Detail
+│   ├── auth/             # Login, Register
+│   ├── dashboard/        # KPI cards + charts + today's schedule
+│   ├── expenses/         # Expense ledger
+│   ├── followups/        # Reminder scheduling
+│   ├── inventory/        # Stock management
+│   ├── invoices/         # List, Create (with packages), Detail
+│   ├── onboarding/       # First-time clinic setup
+│   ├── packages/         # Treatment packages / offers
+│   ├── patient-portal/   # Login, Register, Appointments, Book, Invoices
+│   ├── patients/         # List, Add (3-step), Profile (4-tab)
+│   ├── payments/         # Payment recording
+│   ├── prescriptions/    # Prescriptions + PDF print
+│   ├── reports/          # CSV export reports
+│   ├── reviews/          # Collect + approve patient reviews
+│   ├── settings/         # Clinic, Account, Subscription, Integrations
+│   ├── staff/            # Staff management
+│   ├── treatments/       # Treatment catalogue
+│   └── website/          # Public clinic page builder
+├── types/
+│   └── database.ts       # Full Supabase type definitions
+└── App.tsx               # Routes + role-based guards
+supabase/
+└── migrations/           # 10 SQL migration files
+docs/
+├── WORKFLOW.md           # Application workflow guide
+├── DATABASE_AND_API.md   # Schema + API reference
+└── FEATURES.md           # Feature inventory
 ```
-
----
-
-## 🗺️ Development Roadmap
-
-| Phase | Status | Contents |
-|---|---|---|
-| Phase 1 — Foundation | ✅ Done | Auth, DB schema, RLS, design system, layout |
-| Phase 2 — Core Clinic | 🔄 Active | Patient forms, appointment booking, doctor/staff management, treatment module |
-| Phase 3 — Finance | 📋 Planned | Invoices, payments, expenses, PDF generation, prescriptions |
-| Phase 4 — Growth | 📋 Planned | Public clinic page, WhatsApp automation, follow-ups, reviews |
-| Phase 5 — Advanced | 📋 Planned | Inventory, analytics, multi-branch, Razorpay subscriptions, admin panel |
 
 ---
 
@@ -200,19 +257,38 @@ Supabase API
      ├─ RLS: auth.uid() → clinic_members → clinic_id
      │   Every row automatically scoped to the user's clinic
      │
+     ├─ Patient portal: auth.uid() → patients.user_id
+     │   Patients only see their own rows
+     │
      ├─ Edge Functions (server-side only)
      │   • Razorpay webhook verification
-     │   • WhatsApp API calls
-     │   • PDF generation
-     │   • Service role operations
+     │   • WhatsApp API calls (token never in frontend)
      │
      └─ Storage
          • Private buckets for patient documents
          • Signed URLs (1-hour expiry)
-         • Public buckets only for clinic logos/gallery
 ```
 
-Sensitive credentials (Razorpay secret, WhatsApp access token, Supabase service role key) are **never** present in frontend code.
+> ⚠️ **Never** commit `.env` to version control. Only `.env.example` is tracked.
+
+---
+
+## 📋 Changelog
+
+| Commit | What was added |
+|---|---|
+| `1d23068` | Multiple packages on one invoice — append mode, removable tags |
+| `c68a061` | Treatment Packages / Offers page with bundle pricing |
+| `c0e12fd` | Quick Book page + simplified solo-dentist navigation |
+| `3e65a29` | Reviews page, Subscription upgrade flow, Prescription PDF |
+| `8c5dd10` | Patient portal + role-based routing (staff vs patient) |
+| `19bb976` | Inventory, Follow-ups, Reports, Integrations, Clinic Website |
+| `73bf190` | Analytics (5 charts), Appointment Detail, Invoice Detail, Account Settings |
+| `e523415` | Treatments, Prescriptions, Expenses, Payments, Staff management |
+| `9df2632` | Clinic Settings page |
+| `00d320f` | Patient Profile, Book Appointment, Invoices, Onboarding |
+| `6dd8f77` | Add Patient — 3-step form with duplicate detection |
+| `c993ca4` | Initial scaffold — Auth, DB schema, RLS, design system |
 
 ---
 
@@ -229,23 +305,21 @@ Sensitive credentials (Razorpay secret, WhatsApp access token, Supabase service 
 ## 🤝 Contributing
 
 1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/appointment-booking`)
-3. Commit your changes (`git commit -m 'feat: add appointment booking form'`)
-4. Push to the branch (`git push origin feature/appointment-booking`)
+2. Create a feature branch (`git checkout -b feature/my-feature`)
+3. Commit your changes (`git commit -m 'feat: add my feature'`)
+4. Push to the branch (`git push origin feature/my-feature`)
 5. Open a Pull Request
 
 ---
 
-## 📋 Environment Variables Reference
+## 📋 Environment Variables
 
 | Variable | Required | Description |
 |---|---|---|
 | `VITE_SUPABASE_URL` | ✅ | Your Supabase project URL |
 | `VITE_SUPABASE_ANON_KEY` | ✅ | Supabase anon/public key |
-| `VITE_RAZORPAY_KEY_ID` | Optional | Razorpay public key (payments) |
-| `VITE_APP_URL` | Optional | App URL for email links |
-
-> ⚠️ Never commit `.env` to version control. Only `.env.example` is tracked.
+| `VITE_RAZORPAY_KEY_ID` | Optional | Razorpay public key (for subscription payments) |
+| `VITE_APP_URL` | Optional | App URL (used in share links) |
 
 ---
 
