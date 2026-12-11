@@ -13,6 +13,11 @@ import { AppointmentsPage } from '@/pages/appointments/AppointmentsPage'
 import { BookAppointmentPage } from '@/pages/appointments/BookAppointmentPage'
 import { InvoicesPage } from '@/pages/invoices/InvoicesPage'
 import { CreateInvoicePage } from '@/pages/invoices/CreateInvoicePage'
+import { TreatmentsPage } from '@/pages/treatments/TreatmentsPage'
+import { PrescriptionsPage } from '@/pages/prescriptions/PrescriptionsPage'
+import { ExpensesPage } from '@/pages/expenses/ExpensesPage'
+import { PaymentsPage } from '@/pages/payments/PaymentsPage'
+import { StaffPage } from '@/pages/staff/StaffPage'
 import { SubscriptionPage } from '@/pages/settings/SubscriptionPage'
 import { ClinicSettingsPage } from '@/pages/settings/ClinicSettingsPage'
 import { PlaceholderPage } from '@/pages/PlaceholderPage'
@@ -82,16 +87,16 @@ export default function App() {
           <Route path="/appointments/:id" element={<PlaceholderPage title="Appointment Details" description="Full appointment management coming in Phase 2." />} />
 
           {/* Treatments */}
-          <Route path="/treatments"    element={<PlaceholderPage title="Treatments" description="Dental treatment module — Phase 2." />} />
-          <Route path="/prescriptions" element={<PlaceholderPage title="Prescriptions" description="Digital prescriptions — Phase 3." />} />
-          <Route path="/prescriptions/new" element={<PlaceholderPage title="New Prescription" />} />
+          <Route path="/treatments"    element={<TreatmentsPage />} />
+          <Route path="/prescriptions" element={<PrescriptionsPage />} />
+          <Route path="/prescriptions/new" element={<PrescriptionsPage />} />
 
           {/* Finance */}
           <Route path="/invoices"     element={<InvoicesPage />} />
           <Route path="/invoices/new" element={<CreateInvoicePage />} />
           <Route path="/invoices/:id" element={<PlaceholderPage title="Invoice Detail" description="Invoice detail view coming soon." />} />
-          <Route path="/payments"     element={<PlaceholderPage title="Payments" description="Payment recording — Phase 3." />} />
-          <Route path="/expenses"     element={<PlaceholderPage title="Expenses" description="Clinic expense management — Phase 3." />} />
+          <Route path="/payments"     element={<PaymentsPage />} />
+          <Route path="/expenses"     element={<ExpensesPage />} />
 
           {/* Growth */}
           <Route path="/website"    element={<PlaceholderPage title="Clinic Website" description="Public clinic page builder — Phase 4." />} />
@@ -100,7 +105,7 @@ export default function App() {
           <Route path="/analytics"  element={<PlaceholderPage title="Analytics" description="Charts and insights — Phase 5." />} />
 
           {/* Management */}
-          <Route path="/staff"     element={<PlaceholderPage title="Doctors & Staff" description="Team management — Phase 2." />} />
+          <Route path="/staff"     element={<StaffPage />} />
           <Route path="/inventory" element={<PlaceholderPage title="Inventory" description="Dental supplies inventory — Phase 5." />} />
           <Route path="/reports"   element={<PlaceholderPage title="Reports" description="PDF and CSV reports — Phase 5." />} />
 
