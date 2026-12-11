@@ -468,7 +468,21 @@ export function AddPatientPage() {
 
               {serverError && (
                 <div className="rounded-lg bg-red-50 border border-red-200 px-3 py-2 text-sm text-red-600">
-                  {serverError}
+                  <p className="font-medium">{serverError}</p>
+                  {serverError.includes('Clinic not found') && (
+                    <button
+                      type="button"
+                      className="mt-2 text-teal-600 underline text-xs"
+                      onClick={async () => {
+                        setSaving(true)
+                        await refreshProfile()
+                        setSaving(false)
+                        setServerError('')
+                      }}
+                    >
+                      Click here to retry loading your clinic →
+                    </button>
+                  )}
                 </div>
               )}
 
