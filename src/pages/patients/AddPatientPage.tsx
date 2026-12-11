@@ -53,7 +53,7 @@ const STEPS = [
 
 // ─── Component ────────────────────────────────────────────────────────────────
 export function AddPatientPage() {
-  const { clinic } = useAuth()
+  const { clinic, refreshProfile } = useAuth()
   const navigate = useNavigate()
   const [step, setStep]           = useState(1)
   const [saving, setSaving]       = useState(false)
@@ -94,11 +94,11 @@ export function AddPatientPage() {
   }
 
   // ── Generate next patient number ───────────────────────────────────────────
-  async function generatePatientNumber(): Promise<string> {
+  async function generatePatientNumber(clinicId: string): Promise<string> {
     const { count } = await supabase
       .from('patients')
       .select('*', { count: 'exact', head: true })
-      .eq('clinic_id', clinic!.id)
+      .eq('clinic_id', clinicId)
     const next = (count ?? 0) + 1
     return `P-${String(next).padStart(4, '0')}`
   }
@@ -114,23 +114,46 @@ export function AddPatientPage() {
   // ── Final submit ───────────────────────────────────────────────────────────
   async function onSubmit(data: PatientForm) {
     if (!clinic?.id) {
-      setServerError('No clinic found. Please complete onboarding first.')
+      // Attempt a live refresh before giving up
+      await refreshProfile()
+      // After refresh, clinic state may have updated — but React state
+      // won't be reflected in this closure yet, so re-read from Supabase directly
+      const { data: { session: live } } = await supabase.auth.getSession()
+      if (!live?.user) {
+        setServerError('Not logged in. Please sign in again.')
+        return
+      }
+      const { data: memberRow } = await supabase
+        .from('clinic_members')
+        .select('clinic_id')
+        .eq('user_id', live.user.id)
+        .eq('is_active', true)
+        .limit(1)
+        .maybeSingle()
+      const clinicId = (memberRow as { clinic_id: string } | null)?.clinic_id
+      if (!clinicId) {
+        setServerError('Clinic not found. Please go to Settings → Clinic Profile to complete setup.')
+        return
+      }
+      // Got it — proceed with this clinicId directly
+      await savePatient(data, clinicId)
       return
     }
 
-    // Validate required fields explicitly in case steps were skipped
+    await savePatient(data, clinic.id)
+  }
+
+  async function savePatient(data: PatientForm, clinicId: string) {
+    // Validate required fields — if somehow on step 3 with empty required fields, go back
     const step1Valid = await trigger(['full_name', 'phone'])
-    if (!step1Valid) {
-      setStep(1)
-      return
-    }
+    if (!step1Valid) { setStep(1); return }
 
     setSaving(true)
     setServerError('')
     try {
-      const patient_number = await generatePatientNumber()
+      const patient_number = await generatePatientNumber(clinicId)
       const payload = {
-        clinic_id:               clinic.id,
+        clinic_id:               clinicId,
         patient_number,
         full_name:               data.full_name,
         phone:                   data.phone,
@@ -148,13 +171,11 @@ export function AddPatientPage() {
         notes:                   data.notes || null,
         is_active:               true,
       }
-
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const { data: inserted, error } = await (supabase.from('patients') as any)
         .insert(payload)
         .select('id')
         .single()
-
       if (error) throw error
       navigate(`/patients/${(inserted as { id: string }).id}`, { replace: true })
     } catch (err: unknown) {

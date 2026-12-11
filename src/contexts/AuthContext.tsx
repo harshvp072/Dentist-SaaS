@@ -34,19 +34,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       .from('profiles')
       .select('*')
       .eq('id', userId)
-      .single()
+      .maybeSingle()   // won't error on 0 rows
 
     setProfile(profileData)
 
     if (profileData) {
       // Load the clinic this user owns or belongs to
+      // Use maybeSingle() — single() throws PGRST116 when no rows exist yet
       const { data: memberData } = await supabase
         .from('clinic_members')
         .select('clinic_id')
         .eq('user_id', userId)
         .eq('is_active', true)
         .limit(1)
-        .single()
+        .maybeSingle()
 
       const clinicId = (memberData as { clinic_id: string } | null)?.clinic_id
       if (clinicId) {
@@ -54,7 +55,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           .from('clinics')
           .select('*')
           .eq('id', clinicId)
-          .single()
+          .maybeSingle()
         setClinic(clinicData)
         setNeedsOnboarding(false)
       } else {
@@ -64,8 +65,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }
 
+  // refreshProfile — always uses the live session, not potentially-stale `user` state
   async function refreshProfile() {
-    if (user) await loadProfile(user.id)
+    const { data: { session: liveSession } } = await supabase.auth.getSession()
+    if (liveSession?.user) await loadProfile(liveSession.user.id)
   }
 
   useEffect(() => {
