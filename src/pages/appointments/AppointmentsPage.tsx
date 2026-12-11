@@ -1,12 +1,12 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { CalendarDays, Plus, ChevronLeft, ChevronRight, Clock } from 'lucide-react'
+import { CalendarDays, Plus, ChevronLeft, ChevronRight } from 'lucide-react'
 import { format, addDays, subDays, startOfWeek, endOfWeek, eachDayOfInterval } from 'date-fns'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/contexts/AuthContext'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { cn } from '@/lib/utils'
 
@@ -48,7 +48,16 @@ export function AppointmentsPage() {
 
       const { data, error } = await query
       if (error) throw error
-      return data ?? []
+      return (data ?? []) as Array<{
+        id: string
+        appointment_date: string
+        start_time: string
+        end_time: string
+        duration_minutes: number
+        treatment_type: string | null
+        status: string
+        patients: { full_name: string; phone: string } | null
+      }>
     },
   })
 

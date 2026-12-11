@@ -1,4 +1,4 @@
-import React from 'react'
+// PlaceholderPage — no React import needed with new JSX transform
 import { Construction } from 'lucide-react'
 
 interface Props {

@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 import { cn } from '@/lib/utils'
 import { useAuth } from '@/contexts/AuthContext'
@@ -21,11 +21,9 @@ import {
   Package,
   ClipboardList,
   Settings,
-  CreditCard as SubscriptionIcon,
   Plug,
   ChevronLeft,
   ChevronRight,
-  Tooth,
 } from 'lucide-react'
 
 interface NavItem {
@@ -84,7 +82,7 @@ const navGroups: NavGroup[] = [
     section: 'Settings',
     items: [
       { label: 'Clinic Profile',  href: '/settings/clinic',         icon: Settings },
-      { label: 'Subscription',    href: '/settings/subscription',   icon: SubscriptionIcon },
+      { label: 'Subscription',    href: '/settings/subscription',   icon: CreditCard },
       { label: 'Integrations',    href: '/settings/integrations',   icon: Plug },
       { label: 'Account',         href: '/settings/account',        icon: UserCog },
     ],
@@ -106,7 +104,7 @@ export function Sidebar() {
       {/* Logo */}
       <div className={cn('flex items-center gap-3 px-4 py-5 border-b', collapsed && 'justify-center')}>
         <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-600 text-white shrink-0">
-          <Tooth className="h-4 w-4" />
+          <Stethoscope className="h-4 w-4" />
         </div>
         {!collapsed && (
           <span className="text-lg font-bold text-slate-900 tracking-tight">DentFlow</span>

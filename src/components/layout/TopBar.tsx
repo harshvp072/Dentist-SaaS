@@ -1,4 +1,4 @@
-import React from 'react'
+// TopBar — no React import needed with new JSX transform
 import { useNavigate } from 'react-router-dom'
 import { Bell, Search, LogOut, ChevronDown } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'

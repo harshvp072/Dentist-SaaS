@@ -1,4 +1,4 @@
-import React from 'react'
+// AppLayout.tsx — no React import needed with new JSX transform
 import { Outlet } from 'react-router-dom'
 import { Sidebar } from './Sidebar'
 import { TopBar } from './TopBar'

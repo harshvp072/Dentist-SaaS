@@ -3,9 +3,8 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { Tooth, Loader2, CheckCircle2 } from 'lucide-react'
+import { Stethoscope, Loader2, CheckCircle2 } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
-import { supabase } from '@/lib/supabase'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -80,7 +79,7 @@ export function RegisterPage() {
       <div className="w-full max-w-lg">
         <div className="flex items-center justify-center gap-2 mb-8">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-600 text-white">
-            <Tooth className="h-5 w-5" />
+            <Stethoscope className="h-5 w-5" />
           </div>
           <span className="text-2xl font-bold text-slate-900">DentFlow</span>
         </div>

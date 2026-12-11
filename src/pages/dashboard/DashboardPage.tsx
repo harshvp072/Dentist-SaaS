@@ -1,13 +1,13 @@
 import React from 'react'
 import { useQuery } from '@tanstack/react-query'
 import {
-  Users, CalendarDays, TrendingUp, IndianRupee, Clock, AlertCircle,
-  CheckCircle2, XCircle, Plus, UserPlus, FileText, Receipt,
+  Users, CalendarDays, TrendingUp, IndianRupee, AlertCircle,
+  UserPlus, FileText, Receipt,
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/contexts/AuthContext'
-import { formatINR, formatDate } from '@/lib/utils'
+import { formatINR } from '@/lib/utils'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -85,7 +85,7 @@ export function DashboardPage() {
         supabase.from('invoices').select('*', { count: 'exact', head: true }).eq('clinic_id', clinicId!).in('status', ['sent', 'partial', 'overdue']),
       ])
 
-      const monthRevenue = revenueData?.reduce((s, p) => s + p.amount, 0) ?? 0
+      const monthRevenue = (revenueData as Array<{ amount: number }> | null)?.reduce((s, p) => s + p.amount, 0) ?? 0
 
       return {
         totalPatients: totalPatients ?? 0,

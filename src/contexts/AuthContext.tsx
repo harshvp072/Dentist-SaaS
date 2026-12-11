@@ -46,11 +46,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         .limit(1)
         .single()
 
-      if (memberData?.clinic_id) {
+      const clinicId = (memberData as { clinic_id: string } | null)?.clinic_id
+      if (clinicId) {
         const { data: clinicData } = await supabase
           .from('clinics')
           .select('*')
-          .eq('id', memberData.clinic_id)
+          .eq('id', clinicId)
           .single()
         setClinic(clinicData)
       }

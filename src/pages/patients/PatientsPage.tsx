@@ -1,13 +1,13 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { Search, UserPlus, Filter, Phone, Mail, Calendar, MoreHorizontal } from 'lucide-react'
+import { Search, UserPlus, Filter, Phone, Mail } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/contexts/AuthContext'
 import { formatDate, getInitials } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardContent } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -33,7 +33,15 @@ export function PatientsPage() {
 
       const { data, error } = await query.limit(50)
       if (error) throw error
-      return data ?? []
+      return (data ?? []) as Array<{
+        id: string
+        full_name: string
+        patient_number: string
+        phone: string
+        email: string | null
+        gender: string | null
+        created_at: string
+      }>
     },
   })
 
