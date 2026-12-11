@@ -69,6 +69,9 @@ export function AddPatientPage() {
     formState: { errors },
   } = useForm<PatientForm>({
     resolver: zodResolver(patientSchema),
+    // Keep field values when step components unmount
+    shouldUnregister: false,
+    mode: 'onTouched',
     defaultValues: { city: clinic?.city ?? '' },
   })
 
@@ -110,7 +113,18 @@ export function AddPatientPage() {
 
   // ── Final submit ───────────────────────────────────────────────────────────
   async function onSubmit(data: PatientForm) {
-    if (!clinic?.id) return
+    if (!clinic?.id) {
+      setServerError('No clinic found. Please complete onboarding first.')
+      return
+    }
+
+    // Validate required fields explicitly in case steps were skipped
+    const step1Valid = await trigger(['full_name', 'phone'])
+    if (!step1Valid) {
+      setStep(1)
+      return
+    }
+
     setSaving(true)
     setServerError('')
     try {
