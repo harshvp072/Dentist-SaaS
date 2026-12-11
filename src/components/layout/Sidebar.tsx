@@ -8,8 +8,9 @@ import {
   LayoutDashboard, Users, CalendarDays, Stethoscope, FileText,
   Receipt, CreditCard, TrendingDown, Bell,
   BarChart3, ClipboardList, Settings, Plug,
-  ChevronLeft, ChevronRight, Zap, Tag,
+  ChevronLeft, ChevronRight, Zap, Tag, Bot, Lock,
 } from 'lucide-react'
+import { useAIAccess } from '@/hooks/useAIAccess'
 
 interface NavItem  { label: string; href: string; icon: React.ComponentType<{ className?: string }> }
 interface NavGroup { section: string; items: NavItem[] }
@@ -44,6 +45,7 @@ const STAFF_NAV: NavGroup[] = [
     items: [
       { label: 'Follow-ups', href: '/follow-ups', icon: Bell },
       { label: 'Analytics',  href: '/analytics',  icon: BarChart3 },
+      { label: 'AI Agent',  href: '/ai-agent',    icon: Bot },
     ],
   },
   {
@@ -85,6 +87,12 @@ const RECEPTIONIST_NAV: NavGroup[] = [
     ],
   },
   {
+    section: 'Growth',
+    items: [
+      { label: 'AI Agent', href: '/ai-agent', icon: Bot },
+    ],
+  },
+  {
     section: 'Settings',
     items: [{ label: 'Account', href: '/settings/account', icon: Settings }],
   },
@@ -120,6 +128,7 @@ function getNavGroups(role: string | undefined): NavGroup[] {
 export function Sidebar() {
   const [collapsed, setCollapsed] = useState(false)
   const { profile, clinic } = useAuth()
+  const { hasAccess } = useAIAccess()
   const location = useLocation()
 
   const navGroups = getNavGroups(profile?.role)
@@ -156,18 +165,23 @@ export function Sidebar() {
               </p>
             )}
             {group.items.map(item => {
-              const Icon   = item.icon
-              const active = location.pathname.startsWith(item.href)
+              const isLockedAI = item.href === '/ai-agent' && !hasAccess
+              const effectiveHref = isLockedAI ? '/settings/subscription' : item.href
+              const Icon = isLockedAI ? Lock : item.icon
+              const active = location.pathname.startsWith(effectiveHref)
               return (
-                <NavLink key={item.href} to={item.href}
+                <NavLink key={item.href} to={effectiveHref}
                   className={cn(
                     'flex items-center gap-3 mx-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors',
                     active ? 'bg-teal-50 text-teal-700' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900',
                     collapsed && 'justify-center'
                   )}
                   title={collapsed ? item.label : undefined}>
-                  <Icon className="h-4 w-4 shrink-0" />
+                  <Icon className={cn('h-4 w-4 shrink-0', isLockedAI && 'text-amber-500')} />
                   {!collapsed && <span>{item.label}</span>}
+                  {!collapsed && isLockedAI && (
+                    <span className="ml-auto text-[10px] font-medium text-amber-500">Locked</span>
+                  )}
                 </NavLink>
               )
             })}

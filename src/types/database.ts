@@ -355,9 +355,109 @@ export interface Database {
         Insert: Omit<Database['public']['Tables']['clinic_website_settings']['Row'], 'created_at' | 'updated_at'>
         Update: Partial<Database['public']['Tables']['clinic_website_settings']['Insert']>
       }
+      // -----------------------------------------------------------------------
+      // AI Dental Receptionist tables (migration 011_ai_agent.sql)
+      // -----------------------------------------------------------------------
+      clinic_ai_settings: {
+        Row: {
+          clinic_id: string
+          enabled: boolean
+          assistant_name: string
+          tone: 'warm_professional' | 'formal' | 'friendly_casual'
+          welcome_message: string | null
+          emergency_phone: string | null
+          auto_book_enabled: boolean
+          whatsapp_enabled: boolean
+          monthly_message_limit: number
+          messages_used_this_month: number
+          quota_reset_at: string
+          custom_faqs: FAQEntry[]
+          updated_at: string
+        }
+        Insert: {
+          clinic_id: string
+          enabled?: boolean
+          assistant_name?: string
+          tone?: 'warm_professional' | 'formal' | 'friendly_casual'
+          welcome_message?: string | null
+          emergency_phone?: string | null
+          auto_book_enabled?: boolean
+          whatsapp_enabled?: boolean
+          monthly_message_limit?: number
+          messages_used_this_month?: number
+          quota_reset_at?: string
+          custom_faqs?: FAQEntry[] | null
+          updated_at?: string
+        }
+        Update: Partial<Database['public']['Tables']['clinic_ai_settings']['Insert']>
+      }
+      ai_conversations: {
+        Row: {
+          id: string
+          clinic_id: string
+          patient_id: string | null
+          channel: 'web_widget' | 'whatsapp'
+          session_id: string
+          visitor_name: string | null
+          visitor_phone: string | null
+          status: 'ai_active' | 'human_takeover' | 'escalated' | 'closed'
+          escalation_reason: string | null
+          last_message_at: string | null
+          updated_at: string
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          clinic_id: string
+          patient_id?: string | null
+          channel: 'web_widget' | 'whatsapp'
+          session_id: string
+          visitor_name?: string | null
+          visitor_phone?: string | null
+          status?: 'ai_active' | 'human_takeover' | 'escalated' | 'closed'
+          escalation_reason?: string | null
+          last_message_at?: string | null
+          updated_at?: string
+          created_at?: string
+        }
+        Update: Partial<Database['public']['Tables']['ai_conversations']['Insert']>
+      }
+      ai_messages: {
+        Row: {
+          id: string
+          conversation_id: string
+          clinic_id: string
+          role: 'user' | 'assistant' | 'staff' | 'tool'
+          content: string | null
+          tool_name: string | null
+          tool_payload: Record<string, unknown> | null
+          tokens_used: number
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          conversation_id: string
+          clinic_id: string
+          role: 'user' | 'assistant' | 'staff' | 'tool'
+          content?: string | null
+          tool_name?: string | null
+          tool_payload?: Record<string, unknown> | null
+          tokens_used?: number
+          created_at?: string
+        }
+        Update: Partial<Database['public']['Tables']['ai_messages']['Insert']>
+      }
     }
     Views: {
-      [_ in never]: never
+      public_clinic_ai_settings: {
+        Row: {
+          clinic_id: string
+          enabled: boolean
+          assistant_name: string
+          welcome_message: string | null
+          emergency_phone: string | null
+        }
+      }
     }
     Functions: {
       [_ in never]: never
@@ -366,4 +466,21 @@ export interface Database {
       [_ in never]: never
     }
   }
+}
+
+// =============================================================================
+// AI Dental Receptionist — standalone exported types
+// =============================================================================
+
+export interface FAQEntry {
+  question: string
+  answer: string
+}
+
+export interface PublicClinicAISettings {
+  clinic_id: string
+  enabled: boolean
+  assistant_name: string
+  welcome_message: string | null
+  emergency_phone: string | null
 }

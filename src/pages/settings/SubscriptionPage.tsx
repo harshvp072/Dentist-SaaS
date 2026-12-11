@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
-import { CheckCircle2, Zap, Building2, Briefcase, Calendar, CreditCard, AlertCircle } from 'lucide-react'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { CheckCircle2, Zap, Building2, Briefcase, Calendar, CreditCard, AlertCircle, Loader2 } from 'lucide-react'
 import { format, differenceInDays, parseISO } from 'date-fns'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/contexts/AuthContext'
@@ -77,8 +77,11 @@ const STATUS_CONFIG: Record<string, { label: string; variant: any }> = {
 
 export function SubscriptionPage() {
   const { clinic } = useAuth()
+  const qc = useQueryClient()
   const [billing, setBilling] = useState<'monthly' | 'yearly'>('monthly')
   const [upgrading, setUpgrading] = useState<string | null>(null)
+  const [verifying, setVerifying] = useState(false)
+  const [activationError, setActivationError] = useState('')
 
   // Load current subscription
   const { data: subscription } = useQuery({
@@ -125,6 +128,15 @@ export function SubscriptionPage() {
 
     const amount = (billing === 'monthly' ? plan.monthlyPrice : plan.yearlyPrice) * 100 // paise
 
+    // Resolve plan_id from Supabase
+    const { data: planRow } = await supabase
+      .from('subscription_plans')
+      .select('id')
+      .eq('slug', planId)
+      .maybeSingle()
+
+    const dbPlanId = (planRow as { id: string } | null)?.id
+
     // Load Razorpay script dynamically
     const script = document.createElement('script')
     script.src = 'https://checkout.razorpay.com/v1/checkout.js'
@@ -139,11 +151,47 @@ export function SubscriptionPage() {
         description: `${plan.name} Plan — ${billing}`,
         prefill: { name: '', email: '', contact: '' },
         theme: { color: '#0d9488' },
-        handler: (response: any) => {
-          // NOTE: Never trust frontend payment success.
-          // In production, verify this via Razorpay webhook → Supabase Edge Function.
-          console.log('Payment ID (verify server-side):', response.razorpay_payment_id)
-          alert(`Payment initiated (ID: ${response.razorpay_payment_id}). Your subscription will activate after server verification.`)
+        handler: async (response: { razorpay_payment_id: string }) => {
+          // Payment captured on Razorpay side — now verify server-side
+          setVerifying(true)
+          setActivationError('')
+          try {
+            const { data: { session } } = await supabase.auth.getSession()
+            const res = await fetch(
+              `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/razorpay-verify`,
+              {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                  Authorization: `Bearer ${session?.access_token}`,
+                  apikey: import.meta.env.VITE_SUPABASE_ANON_KEY,
+                },
+                body: JSON.stringify({
+                  payment_id: response.razorpay_payment_id,
+                  plan_id:    dbPlanId,
+                  clinic_id:  clinic!.id,
+                  billing,
+                }),
+              }
+            )
+            const result = await res.json() as { success?: boolean; plan_slug?: string; period_end?: string; error?: string }
+            if (!res.ok || !result.success) {
+              setActivationError(
+                result.error === 'payment_not_captured'
+                  ? 'Payment was not captured by Razorpay. Please contact support with your payment ID.'
+                  : `Activation failed (${result.error ?? 'unknown error'}). Contact support with payment ID: ${response.razorpay_payment_id}`
+              )
+            } else {
+              // Refresh subscription status
+              qc.invalidateQueries({ queryKey: ['subscription', clinic!.id] })
+              qc.invalidateQueries({ queryKey: ['ai-access', clinic!.id] })
+            }
+          } catch (err) {
+            setActivationError('Network error during verification. Contact support with your payment ID: ' + response.razorpay_payment_id)
+          } finally {
+            setVerifying(false)
+            setUpgrading(null)
+          }
         },
         modal: {
           ondismiss: () => setUpgrading(null),
@@ -163,6 +211,37 @@ export function SubscriptionPage() {
           Choose the right plan for your practice.
         </p>
       </div>
+
+      {/* Verifying payment overlay */}
+      {verifying && (
+        <Card className="border-teal-200 bg-teal-50">
+          <CardContent className="p-5 flex items-center gap-3">
+            <Loader2 className="h-5 w-5 text-teal-600 animate-spin shrink-0" />
+            <div>
+              <p className="font-semibold text-teal-900">Verifying your payment…</p>
+              <p className="text-sm text-teal-700">Please wait while we confirm and activate your subscription.</p>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Activation error */}
+      {activationError && (
+        <Card className="border-red-200 bg-red-50">
+          <CardContent className="p-5 flex items-start gap-3">
+            <AlertCircle className="h-5 w-5 text-red-500 shrink-0 mt-0.5" />
+            <div>
+              <p className="font-semibold text-red-900">Subscription activation failed</p>
+              <p className="text-sm text-red-700 mt-0.5">{activationError}</p>
+              <button
+                onClick={() => setActivationError('')}
+                className="text-xs text-red-500 underline mt-2">
+                Dismiss
+              </button>
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Current plan banner */}
       {subscription && (
@@ -275,9 +354,10 @@ export function SubscriptionPage() {
                 </ul>
                 <Button className="w-full"
                   variant={isCurrent ? 'outline' : plan.highlight ? 'default' : 'outline'}
-                  disabled={isCurrent || upgrading === plan.id}
+                  disabled={isCurrent || !!upgrading || verifying}
                   onClick={() => handleUpgrade(plan.id)}>
                   {isCurrent ? 'Current Plan'
+                    : verifying ? 'Verifying…'
                     : upgrading === plan.id ? 'Opening checkout…'
                     : 'Get Started'}
                 </Button>

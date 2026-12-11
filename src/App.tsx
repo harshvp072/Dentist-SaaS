@@ -45,6 +45,8 @@ import { AccountSettingsPage }  from '@/pages/settings/AccountSettingsPage'
 import { IntegrationsPage }     from '@/pages/settings/IntegrationsPage'
 import { ClinicWebsitePage }    from '@/pages/website/ClinicWebsitePage'
 import { ReviewsPage }          from '@/pages/reviews/ReviewsPage'
+import { AIAgentPage }         from '@/pages/ai-agent/AIAgentPage'
+import { PublicClinicPage }     from '@/pages/clinic-public/PublicClinicPage'
 // PlaceholderPage kept for future use
 import { Skeleton }             from '@/components/ui/skeleton'
 
@@ -112,6 +114,9 @@ export default function App() {
         <Route path="/patient/login"    element={<PublicRoute><PatientLoginPage /></PublicRoute>} />
         <Route path="/patient/register" element={<PublicRoute><PatientRegisterPage /></PublicRoute>} />
 
+        {/* ── Public clinic page (no auth) ──────────────────────────────────── */}
+        <Route path="/clinic/:slug" element={<PublicClinicPage />} />
+
         {/* ── Patient portal (PatientLayout) ────────────────────────────────── */}
         <Route element={<PatientRoute><PatientLayout /></PatientRoute>}>
           <Route path="/patient/appointments" element={<PatientAppointmentsPage />} />
@@ -154,6 +159,7 @@ export default function App() {
           <Route path="/website"    element={<ClinicWebsitePage />} />
           <Route path="/follow-ups" element={<FollowUpsPage />} />
           <Route path="/reviews"    element={<ReviewsPage />} />
+          <Route path="/ai-agent"   element={<AIAgentPage />} />
           <Route path="/analytics"  element={<AnalyticsPage />} />
 
           {/* Management */}

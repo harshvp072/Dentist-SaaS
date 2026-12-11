@@ -1,0 +1,809 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Create `clinic_ai_settings` table with all columns including `quota_reset_at` defaulting to the first day of next month and `custom_faqs` as JSONB default `'[]'`": [
+      {
+        "executionId": "2907e574-9624-4420-ba03-294bdc1026ad",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796738340028
+      },
+      {
+        "executionId": "2907e574-9624-4420-ba03-294bdc1026ad",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796738408101
+      }
+    ],
+    "1.2 Create `ai_conversations` table with `updated_at` column and `UNIQUE (clinic_id, session_id)` constraint": [
+      {
+        "executionId": "2907e574-9624-4420-ba03-294bdc1026ad",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796738349783
+      },
+      {
+        "executionId": "2907e574-9624-4420-ba03-294bdc1026ad",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796738415543
+      }
+    ],
+    "1.3 Create `ai_messages` table with `role`, `tool_name`, `tool_payload`, and `tokens_used` columns": [
+      {
+        "executionId": "2907e574-9624-4420-ba03-294bdc1026ad",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796738357060
+      },
+      {
+        "executionId": "2907e574-9624-4420-ba03-294bdc1026ad",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796738423279
+      }
+    ],
+    "1.4 Create `ai_book_appointment_safe` RPC: validate `p_end_time > p_start_time`, resolve doctor fallback to `owner_id`, acquire advisory lock via `pg_advisory_xact_lock`, find-or-create patient, check overlaps excluding `cancelled`/`no_show`, insert appointment, return structured JSON error codes": [
+      {
+        "executionId": "2907e574-9624-4420-ba03-294bdc1026ad",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796738432524
+      },
+      {
+        "executionId": "2907e574-9624-4420-ba03-294bdc1026ad",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796738562664
+      }
+    ],
+    "1.5 Apply `REVOKE ALL ON FUNCTION ai_book_appointment_safe FROM PUBLIC, anon, authenticated` and `GRANT EXECUTE TO service_role`": [
+      {
+        "executionId": "2907e574-9624-4420-ba03-294bdc1026ad",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796738441691
+      },
+      {
+        "executionId": "2907e574-9624-4420-ba03-294bdc1026ad",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796738568589
+      }
+    ],
+    "1.6 Enable RLS on `clinic_ai_settings`, `ai_conversations`, and `ai_messages` using the `get_user_clinic_ids()` SECURITY DEFINER helper from `003_fix_rls_recursion.sql`": [
+      {
+        "executionId": "2907e574-9624-4420-ba03-294bdc1026ad",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796738449529
+      },
+      {
+        "executionId": "2907e574-9624-4420-ba03-294bdc1026ad",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796738574620
+      }
+    ],
+    "1.7 Create `public_clinic_ai_settings` view with 5 columns (`clinic_id`, `enabled`, `assistant_name`, `welcome_message`, `emergency_phone`); grant SELECT to both `anon` and `authenticated`": [
+      {
+        "executionId": "2907e574-9624-4420-ba03-294bdc1026ad",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796738457458
+      },
+      {
+        "executionId": "2907e574-9624-4420-ba03-294bdc1026ad",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796738580661
+      }
+    ],
+    "1.8 Add `GRANT SELECT, INSERT, UPDATE, DELETE ON clinic_ai_settings, ai_conversations, ai_messages TO authenticated` following the `007_grant_permissions.sql` pattern": [
+      {
+        "executionId": "2907e574-9624-4420-ba03-294bdc1026ad",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796738465854
+      },
+      {
+        "executionId": "2907e574-9624-4420-ba03-294bdc1026ad",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796738586927
+      }
+    ],
+    "1.9 Attach `set_updated_at()` trigger to `clinic_ai_settings` and `ai_conversations`; create all four indexes on `ai_conversations(clinic_id)`, `ai_conversations(session_id)`, `ai_messages(conversation_id)`, `ai_messages(clinic_id)`": [
+      {
+        "executionId": "2907e574-9624-4420-ba03-294bdc1026ad",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796738471430
+      },
+      {
+        "executionId": "2907e574-9624-4420-ba03-294bdc1026ad",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796738594368
+      }
+    ],
+    "1. Write migration `supabase/migrations/011_ai_agent.sql`": [
+      {
+        "executionId": "2907e574-9624-4420-ba03-294bdc1026ad",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796738594458
+      }
+    ],
+    "2.1 Add `clinic_ai_settings` Row, Insert, and Update types including `FAQEntry` interface and `quota_reset_at` field": [
+      {
+        "executionId": "2907e574-9624-4420-ba03-294bdc1026ad",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796738904877
+      },
+      {
+        "executionId": "2907e574-9624-4420-ba03-294bdc1026ad",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796739015497
+      }
+    ],
+    "2.2 Add `ai_conversations` Row, Insert, and Update types": [
+      {
+        "executionId": "2907e574-9624-4420-ba03-294bdc1026ad",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796738910422
+      },
+      {
+        "executionId": "2907e574-9624-4420-ba03-294bdc1026ad",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796739022122
+      }
+    ],
+    "2.3 Add `ai_messages` Row and Insert types": [
+      {
+        "executionId": "2907e574-9624-4420-ba03-294bdc1026ad",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796738917194
+      },
+      {
+        "executionId": "2907e574-9624-4420-ba03-294bdc1026ad",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796739027238
+      }
+    ],
+    "2.4 Add `PublicClinicAISettings` interface matching the 5-column view shape": [
+      {
+        "executionId": "2907e574-9624-4420-ba03-294bdc1026ad",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796738925096
+      },
+      {
+        "executionId": "2907e574-9624-4420-ba03-294bdc1026ad",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796739033002
+      },
+      {
+        "executionId": "943eeb67-bc0c-41d1-b902-6bfd7ae6b63c",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796739654896
+      }
+    ],
+    "2. Extend `src/types/database.ts`": [
+      {
+        "executionId": "2907e574-9624-4420-ba03-294bdc1026ad",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796739033161
+      }
+    ],
+    "7.1 Add `[functions.ai-receptionist]` block with `verify_jwt = false`": [
+      {
+        "executionId": "943eeb67-bc0c-41d1-b902-6bfd7ae6b63c",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796739628439
+      },
+      {
+        "executionId": "943eeb67-bc0c-41d1-b902-6bfd7ae6b63c",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796739709548
+      }
+    ],
+    "7.2 Add `[functions.ai-recall-drafts]` block with `verify_jwt = true`": [
+      {
+        "executionId": "943eeb67-bc0c-41d1-b902-6bfd7ae6b63c",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796739636842
+      },
+      {
+        "executionId": "943eeb67-bc0c-41d1-b902-6bfd7ae6b63c",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796739717393
+      }
+    ],
+    "7. Update `supabase/config.toml`": [
+      {
+        "executionId": "943eeb67-bc0c-41d1-b902-6bfd7ae6b63c",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796739717486
+      }
+    ],
+    "6.1 Verify JWT; extract `user_id` from token; verify user belongs to `clinic_id` via Service Role; return 403 if not": [
+      {
+        "executionId": "943eeb67-bc0c-41d1-b902-6bfd7ae6b63c",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796739723582
+      },
+      {
+        "executionId": "943eeb67-bc0c-41d1-b902-6bfd7ae6b63c",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796739892014
+      }
+    ],
+    "6.2 Implement `overdue_checkup` patient query: patients with last non-cancelled appointment > 6 months ago and no future appointment; limit 50": [
+      {
+        "executionId": "943eeb67-bc0c-41d1-b902-6bfd7ae6b63c",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796740217127
+      }
+    ],
+    "6.3 Implement `pending_treatment` query: treatments with status `recommended` or `planned` updated > 14 days ago; limit 50": [
+      {
+        "executionId": "943eeb67-bc0c-41d1-b902-6bfd7ae6b63c",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796740222552
+      }
+    ],
+    "6.4 Implement `post_visit_review_request` query: completed appointments in last 7 days with no existing review-type `follow_up_reminders` row for that patient in the same period; limit 50": [
+      {
+        "executionId": "943eeb67-bc0c-41d1-b902-6bfd7ae6b63c",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796740230201
+      }
+    ],
+    "6.5 Build Gemini prompt with patient list, clinic name, recall type description, and tone; parse Gemini response as JSON array; validate each item has `patient_id`, `patient_name`, `message_text`": [
+      {
+        "executionId": "943eeb67-bc0c-41d1-b902-6bfd7ae6b63c",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796740235399
+      }
+    ],
+    "6.6 Bulk-insert results into `follow_up_reminders` with `status='pending'`, `channel='whatsapp'`, `scheduled_at = now() + 1 hour`, `created_by = user_id`, and `reminder_type` mapped from `recall_type`": [
+      {
+        "executionId": "943eeb67-bc0c-41d1-b902-6bfd7ae6b63c",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796740240488
+      }
+    ],
+    "6.7 Return `RecallResponse` with created reminder ids, patient names, phones, and message texts": [
+      {
+        "executionId": "943eeb67-bc0c-41d1-b902-6bfd7ae6b63c",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796740254253
+      }
+    ],
+    "6. Create `supabase/functions/ai-recall-drafts/index.ts`": [
+      {
+        "executionId": "943eeb67-bc0c-41d1-b902-6bfd7ae6b63c",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796740254313
+      }
+    ],
+    "3.1 Handle CORS preflight (`OPTIONS`) with correct `Access-Control-Allow-*` headers; return 200 immediately": [
+      {
+        "executionId": "943eeb67-bc0c-41d1-b902-6bfd7ae6b63c",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796740263277
+      },
+      {
+        "executionId": "943eeb67-bc0c-41d1-b902-6bfd7ae6b63c",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796740773191
+      }
+    ],
+    "3.2 Implement request type discrimination: route `body.action === 'poll'` to poll handler, all other requests to chat handler": [
+      {
+        "executionId": "943eeb67-bc0c-41d1-b902-6bfd7ae6b63c",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796740780566
+      }
+    ],
+    "3.3 Chat handler: validate `clinic_slug` resolves to an active clinic (`is_active = true`) via Service Role; return 403 `clinic_not_found` if not": [
+      {
+        "executionId": "943eeb67-bc0c-41d1-b902-6bfd7ae6b63c",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796740790606
+      }
+    ],
+    "3.4 Fetch full `clinic_ai_settings` row via Service Role; return 403 `ai_disabled` if `enabled = false`": [
+      {
+        "executionId": "943eeb67-bc0c-41d1-b902-6bfd7ae6b63c",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796740796099
+      }
+    ],
+    "3.5 Validate subscription plan is `professional` or `premium` and status is `active` or `trial`; return 403 `upgrade_required` if not (uses `'trial'` matching `001_initial_schema.sql` CHECK constraint)": [
+      {
+        "executionId": "943eeb67-bc0c-41d1-b902-6bfd7ae6b63c",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796740802397
+      }
+    ],
+    "3.6 Monthly quota reset: when `now() >= quota_reset_at`, UPDATE `messages_used_this_month = 0` and advance `quota_reset_at`; then check quota; return 429 `quota_exhausted` if `messages_used >= monthly_message_limit`": [
+      {
+        "executionId": "943eeb67-bc0c-41d1-b902-6bfd7ae6b63c",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796740810247
+      }
+    ],
+    "3.7 UPSERT `ai_conversations` by `(clinic_id, session_id)`; if `status = 'human_takeover'`, INSERT user message row and return `{ status: \"human_takeover\" }` without calling Gemini": [
+      {
+        "executionId": "943eeb67-bc0c-41d1-b902-6bfd7ae6b63c",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796740822587
+      }
+    ],
+    "3. Create `supabase/functions/ai-receptionist/index.ts` — validation and conversation management": [
+      {
+        "executionId": "943eeb67-bc0c-41d1-b902-6bfd7ae6b63c",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796740822696
+      }
+    ],
+    "4.1 Fetch last 20 `ai_messages` for the conversation; build system prompt with clinic name, city, address, working hours, services, treatments list, tone instruction, custom FAQs, and 5 guardrail rules": [
+      {
+        "executionId": "943eeb67-bc0c-41d1-b902-6bfd7ae6b63c",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796740831559
+      }
+    ],
+    "4.2 Read model from `Deno.env.get('GEMINI_MODEL') ?? 'gemini-2.5-flash'`; build tools array conditionally omitting `book_appointment` when `auto_book_enabled = false`": [
+      {
+        "executionId": "943eeb67-bc0c-41d1-b902-6bfd7ae6b63c",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796740838379
+      }
+    ],
+    "4.3 Implement Gemini function-calling loop capped at 4 iterations; return fallback apology message if cap is reached without a final text reply": [
+      {
+        "executionId": "943eeb67-bc0c-41d1-b902-6bfd7ae6b63c",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796740843800
+      }
+    ],
+    "4.4 Implement `handleCheckAvailableSlots`: query `appointments` for the given date and doctor scoped to `clinic_id`; compute free 30-minute slots against `working_hours`": [
+      {
+        "executionId": "943eeb67-bc0c-41d1-b902-6bfd7ae6b63c",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796740849689
+      }
+    ],
+    "4.5 Implement `handleFindPatientByPhone`: query `patients` by `phone` scoped to `clinic_id`": [
+      {
+        "executionId": "943eeb67-bc0c-41d1-b902-6bfd7ae6b63c",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796740858279
+      }
+    ],
+    "4.6 Implement `handleBookAppointment`: call `ai_book_appointment_safe` RPC via Service Role; on success insert `role='tool'` message with `tool_name='book_appointment'` and full `tool_payload` including `appointment_id`; return `BookingConfirmation`": [
+      {
+        "executionId": "943eeb67-bc0c-41d1-b902-6bfd7ae6b63c",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796740870047
+      }
+    ],
+    "4.7 Implement `handleRescheduleOrCancel`: UPDATE `appointments` row for `cancel` (set `status='cancelled'`) or `reschedule` (set new date/time) scoped to `clinic_id`": [
+      {
+        "executionId": "943eeb67-bc0c-41d1-b902-6bfd7ae6b63c",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796740877837
+      }
+    ],
+    "4.8 Implement `handleEscalateToDentist`: UPDATE `ai_conversations.status = 'escalated'` and set `escalation_reason`": [
+      {
+        "executionId": "943eeb67-bc0c-41d1-b902-6bfd7ae6b63c",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796740884158
+      }
+    ],
+    "4.9 After final Gemini reply: INSERT user and assistant messages into `ai_messages`; INCREMENT `messages_used_this_month`; UPDATE `last_message_at`; return `ReceptionistResponse`; wrap all Gemini calls in try/catch and return 500 with user-friendly message on failure without exposing raw error": [
+      {
+        "executionId": "943eeb67-bc0c-41d1-b902-6bfd7ae6b63c",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796740890668
+      }
+    ],
+    "4. Create `supabase/functions/ai-receptionist/index.ts` — Gemini loop and tool handlers": [
+      {
+        "executionId": "943eeb67-bc0c-41d1-b902-6bfd7ae6b63c",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796740890733
+      }
+    ],
+    "5.1 Poll handler: resolve `clinic_id` from `clinic_slug` via Service Role; find `ai_conversations` by `(clinic_id, session_id)`; return all `ai_messages` where `role='staff'` AND `created_at > after`; return current conversation `status`; write no rows, call no Gemini": [
+      {
+        "executionId": "943eeb67-bc0c-41d1-b902-6bfd7ae6b63c",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796740896642
+      }
+    ],
+    "5. Create `supabase/functions/ai-receptionist/index.ts` — poll mode handler": [
+      {
+        "executionId": "943eeb67-bc0c-41d1-b902-6bfd7ae6b63c",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796740896735
+      }
+    ],
+    "8.1 Create `ChatMessage.tsx`: renders a single message bubble; `user` role left-aligned with slate background; `assistant` and `staff` right-aligned with teal/blue background; shows formatted timestamp below each bubble": [
+      {
+        "executionId": "3b8b0104-6067-4fdc-b87c-b1aaf35c1ea8",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796741807751
+      },
+      {
+        "executionId": "3b8b0104-6067-4fdc-b87c-b1aaf35c1ea8",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796741959273
+      }
+    ],
+    "8.2 Create `BookingConfirmationCard.tsx`: teal card showing appointment date, start time, doctor name, and treatment type; rendered as a child of the AI message bubble when `booking_confirmation` is present in the response": [
+      {
+        "executionId": "3b8b0104-6067-4fdc-b87c-b1aaf35c1ea8",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796741829527
+      },
+      {
+        "executionId": "3b8b0104-6067-4fdc-b87c-b1aaf35c1ea8",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796741968315
+      }
+    ],
+    "8.3 Create `HumanTakeoverBanner.tsx`: amber info bar reading \"A clinic staff member has joined the chat\"; displayed above the chat input when `status === 'human_takeover'`": [
+      {
+        "executionId": "3b8b0104-6067-4fdc-b87c-b1aaf35c1ea8",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796741852143
+      },
+      {
+        "executionId": "3b8b0104-6067-4fdc-b87c-b1aaf35c1ea8",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796741976876
+      }
+    ],
+    "9.1 Query the clinic's active subscription (plan slug + status) from Supabase; return `{ hasAccess: boolean, planSlug: string | null }`; `hasAccess = true` only when plan is `professional` or `premium` AND status is `active` or `trial`": [
+      {
+        "executionId": "3b8b0104-6067-4fdc-b87c-b1aaf35c1ea8",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796741860783
+      },
+      {
+        "executionId": "3b8b0104-6067-4fdc-b87c-b1aaf35c1ea8",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796741983347
+      }
+    ],
+    "8. Create shared AI component library under `src/components/ai/`": [
+      {
+        "executionId": "3b8b0104-6067-4fdc-b87c-b1aaf35c1ea8",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796741977006
+      }
+    ],
+    "9. Create `src/hooks/useAIAccess.ts`": [
+      {
+        "executionId": "3b8b0104-6067-4fdc-b87c-b1aaf35c1ea8",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796741983459
+      }
+    ],
+    "10.1 Import `Bot` and `Lock` icons from lucide-react; add `AI Agent` entry to `GROWTH` section in `STAFF_NAV`; call `useAIAccess` and set `href` to `/ai-agent` when `hasAccess = true` or `/settings/subscription` when false; render `Lock` icon overlay when locked": [
+      {
+        "executionId": "3b8b0104-6067-4fdc-b87c-b1aaf35c1ea8",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796741994982
+      },
+      {
+        "executionId": "3b8b0104-6067-4fdc-b87c-b1aaf35c1ea8",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796742131203
+      }
+    ],
+    "13.1 Create `AIAgentPage.tsx` with three-tab state (`'inbox' | 'recall' | 'settings'`); render tab strip using existing shadcn/ui pattern; call `useAIAccess` and redirect to `/settings/subscription` if `hasAccess = false`": [
+      {
+        "executionId": "3b8b0104-6067-4fdc-b87c-b1aaf35c1ea8",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796742002066
+      },
+      {
+        "executionId": "3b8b0104-6067-4fdc-b87c-b1aaf35c1ea8",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796742140088
+      }
+    ],
+    "13.2 Add `<Route path=\"/ai-agent\" element={<AIAgentPage />} />` inside the `StaffRoute > AppLayout` block in `src/App.tsx`": [
+      {
+        "executionId": "3b8b0104-6067-4fdc-b87c-b1aaf35c1ea8",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796742010962
+      },
+      {
+        "executionId": "3b8b0104-6067-4fdc-b87c-b1aaf35c1ea8",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796742149585
+      }
+    ],
+    "10. Update `Sidebar.tsx` with AI Agent entry": [
+      {
+        "executionId": "3b8b0104-6067-4fdc-b87c-b1aaf35c1ea8",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796742131338
+      }
+    ],
+    "13. Create `src/pages/ai-agent/AIAgentPage.tsx` and route": [
+      {
+        "executionId": "3b8b0104-6067-4fdc-b87c-b1aaf35c1ea8",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796742149653
+      }
+    ],
+    "11.1 On mount, fetch `public_clinic_ai_settings` via the anon Supabase client for the given `clinicSlug`; render nothing if `enabled = false` or fetch fails": [
+      {
+        "executionId": "3b8b0104-6067-4fdc-b87c-b1aaf35c1ea8",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796742167403
+      },
+      {
+        "executionId": "3b8b0104-6067-4fdc-b87c-b1aaf35c1ea8",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796743861249
+      }
+    ],
+    "14.1 Use `useQuery` to fetch: conversation count this month, AI-booked appointments count from `ai_messages` where `role='tool'` AND `tool_name='book_appointment'`, escalation count from `ai_conversations` where `status='escalated'`, and quota settings from `clinic_ai_settings`": [
+      {
+        "executionId": "3b8b0104-6067-4fdc-b87c-b1aaf35c1ea8",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796742175934
+      },
+      {
+        "executionId": "3b8b0104-6067-4fdc-b87c-b1aaf35c1ea8",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796743873145
+      }
+    ],
+    "16.1 Render patient name, relevant date (last visit or treatment date), and an editable `<textarea>` pre-filled with `draft.message_text`; track edited value in local state": [
+      {
+        "executionId": "3b8b0104-6067-4fdc-b87c-b1aaf35c1ea8",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796742190339
+      },
+      {
+        "executionId": "3b8b0104-6067-4fdc-b87c-b1aaf35c1ea8",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796743873441
+      }
+    ],
+    "18.1 Fetch `clinic_ai_settings` on mount via authenticated client using `useQuery`; populate form with existing values or sensible defaults": [
+      {
+        "executionId": "3b8b0104-6067-4fdc-b87c-b1aaf35c1ea8",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796742199368
+      },
+      {
+        "executionId": "3b8b0104-6067-4fdc-b87c-b1aaf35c1ea8",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796743873669
+      }
+    ],
+    "17.1 Render three \"Generate\" buttons for `overdue_checkup`, `pending_treatment`, and `post_visit_review_request`; show per-button loading spinner during Edge Function call": [
+      {
+        "executionId": "3b8b0104-6067-4fdc-b87c-b1aaf35c1ea8",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796742734401
+      },
+      {
+        "executionId": "3b8b0104-6067-4fdc-b87c-b1aaf35c1ea8",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796743873572
+      }
+    ],
+    "11.2 Render fixed bottom-right chat bubble button; on click open the chat panel; check `localStorage` for `dentflow_chat_{slug}`; generate and persist a `crypto.randomUUID()` session ID if absent": [
+      {
+        "executionId": "3b8b0104-6067-4fdc-b87c-b1aaf35c1ea8",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796743861520
+      }
+    ],
+    "11.3 Display `assistantName` and `welcomeMessage` as the first message bubble on first open; maintain `UIMessage[]` local state": [
+      {
+        "executionId": "3b8b0104-6067-4fdc-b87c-b1aaf35c1ea8",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796743861632
+      }
+    ],
+    "11.4 Implement send flow: append optimistic user bubble; POST to Edge Function; replace bubble on success; show typing indicator during fetch; display booking confirmation card when `booking_confirmation` is present": [
+      {
+        "executionId": "3b8b0104-6067-4fdc-b87c-b1aaf35c1ea8",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796743883650
+      }
+    ],
+    "11.5 On `status === 'human_takeover'` response, render `HumanTakeoverBanner`; keep input field enabled; start `useConversationPolling` hook": [
+      {
+        "executionId": "3b8b0104-6067-4fdc-b87c-b1aaf35c1ea8",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796743883800
+      }
+    ],
+    "11.6 Implement `useConversationPolling` hook: POST `{ action:'poll', clinic_slug, session_id, after }` to Edge Function every 5 seconds; append returned staff messages; update `lastPolledAt`; clear interval when status changes away from `human_takeover` or component unmounts": [
+      {
+        "executionId": "3b8b0104-6067-4fdc-b87c-b1aaf35c1ea8",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796743883989
+      }
+    ],
+    "11.7 On non-2xx error, display \"Something went wrong. Please call [emergency_phone].\" with a retry button": [
+      {
+        "executionId": "3b8b0104-6067-4fdc-b87c-b1aaf35c1ea8",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796743884096
+      }
+    ],
+    "11.8 Apply responsive layout using Tailwind: standard bottom-right panel on `sm:` and above; full-height bottom sheet sliding up from bottom on screens narrower than 640px": [
+      {
+        "executionId": "3b8b0104-6067-4fdc-b87c-b1aaf35c1ea8",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796743884198
+      }
+    ],
+    "11. Create `src/components/ai/ClinicChatWidget.tsx`": [
+      {
+        "executionId": "3b8b0104-6067-4fdc-b87c-b1aaf35c1ea8",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796743884300
+      }
+    ],
+    "14.2 Render four metric cards: \"AI Conversations\", \"Appointments Booked by AI\", \"Escalations\", \"Quota Used\" with a progress bar showing `messages_used_this_month / monthly_message_limit`": [
+      {
+        "executionId": "3b8b0104-6067-4fdc-b87c-b1aaf35c1ea8",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796743894582
+      }
+    ],
+    "14. Create `src/pages/ai-agent/components/ROIMetricsStrip.tsx`": [
+      {
+        "executionId": "3b8b0104-6067-4fdc-b87c-b1aaf35c1ea8",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796743894657
+      }
+    ],
+    "15.1 Create `ConversationList.tsx`: fetch `ai_conversations` sorted by `last_message_at` desc; pin `escalated` rows to the top; render visitor name, last message preview (from joined `ai_messages`), channel and status badges, time-ago label; highlight selected row": [
+      {
+        "executionId": "3b8b0104-6067-4fdc-b87c-b1aaf35c1ea8",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796743894759
+      }
+    ],
+    "15.2 Create `MessageThread.tsx`: fetch all `ai_messages` for the selected conversation; render `ChatMessage` bubbles with role-based alignment; auto-scroll to bottom on mount and when new messages arrive": [
+      {
+        "executionId": "3b8b0104-6067-4fdc-b87c-b1aaf35c1ea8",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796743894874
+      }
+    ],
+    "15.3 Create `StaffReplyBox.tsx`: textarea + Send button; on submit INSERT `role='staff'` message into `ai_messages` and UPDATE `last_message_at` on the conversation via authenticated Supabase client; invalidate the message thread query": [
+      {
+        "executionId": "3b8b0104-6067-4fdc-b87c-b1aaf35c1ea8",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796743895030
+      }
+    ],
+    "16.2 \"Approve & Share\" button: disabled until `editedText` is non-empty; calls `onApprove(draft, editedText)` where `editedText` is the current textarea value": [
+      {
+        "executionId": "3b8b0104-6067-4fdc-b87c-b1aaf35c1ea8",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796743895131
+      }
+    ],
+    "16.3 \"Discard\" button: calls `onDiscard(draft)` and removes the card from the parent list": [
+      {
+        "executionId": "3b8b0104-6067-4fdc-b87c-b1aaf35c1ea8",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796743895226
+      }
+    ],
+    "16. Create `src/pages/ai-agent/components/RecallDraftCard.tsx`": [
+      {
+        "executionId": "3b8b0104-6067-4fdc-b87c-b1aaf35c1ea8",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796743895289
+      }
+    ],
+    "17.2 On generate click, call `ai-recall-drafts` Edge Function with the clinic's JWT (from Supabase session); parse `RecallResponse`; populate `drafts` state for that recall type": [
+      {
+        "executionId": "3b8b0104-6067-4fdc-b87c-b1aaf35c1ea8",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796743904448
+      }
+    ],
+    "18.2 Render `enabled` toggle, `assistant_name` input, `welcome_message` textarea, `tone` dropdown (3 options), `emergency_phone` input, and `auto_book_enabled` toggle": [
+      {
+        "executionId": "3b8b0104-6067-4fdc-b87c-b1aaf35c1ea8",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796743904558
+      }
+    ],
+    "18.3 Render read-only quota meter: progress bar showing `messages_used_this_month / monthly_message_limit` with numeric label": [
+      {
+        "executionId": "3b8b0104-6067-4fdc-b87c-b1aaf35c1ea8",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796743904668
+      }
+    ],
+    "18.4 Render custom FAQs editor: list of `{ question, answer }` pairs with Add, Edit (inline), and Remove controls; serialize to `custom_faqs` JSONB on save": [
+      {
+        "executionId": "3b8b0104-6067-4fdc-b87c-b1aaf35c1ea8",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796743904770
+      }
+    ],
+    "17.3 Implement `handleApprove(draft, editedText)`: UPDATE `follow_up_reminders` with `status='sent'` and the `editedText`; normalize phone with `91` prefix (`normalizeIndianPhone` utility); open `https://wa.me/{phone}?text={encoded}` in a new tab; remove card from state": [
+      {
+        "executionId": "3b8b0104-6067-4fdc-b87c-b1aaf35c1ea8",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796743913949
+      }
+    ],
+    "17.4 Implement `handleDiscard(draft)`: DELETE `follow_up_reminders` row; remove card from state": [
+      {
+        "executionId": "3b8b0104-6067-4fdc-b87c-b1aaf35c1ea8",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796743914058
+      }
+    ],
+    "17.5 Render empty state card when no drafts have been generated or no patients qualify for the selected recall type": [
+      {
+        "executionId": "3b8b0104-6067-4fdc-b87c-b1aaf35c1ea8",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796743914277
+      }
+    ],
+    "17. Create `src/pages/ai-agent/tabs/RecallDraftsTab.tsx`": [
+      {
+        "executionId": "3b8b0104-6067-4fdc-b87c-b1aaf35c1ea8",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796743914350
+      }
+    ],
+    "18.5 \"Save Settings\" button runs UPSERT (`onConflict: 'clinic_id'`) on `clinic_ai_settings`; invalidates `['ai-settings', clinic.id]` query; check `profile.role` — render all fields `readOnly` and hide Save button for `receptionist` and `staff` roles": [
+      {
+        "executionId": "3b8b0104-6067-4fdc-b87c-b1aaf35c1ea8",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796743914457
+      }
+    ],
+    "18. Create `src/pages/ai-agent/tabs/AgentSettingsTab.tsx`": [
+      {
+        "executionId": "3b8b0104-6067-4fdc-b87c-b1aaf35c1ea8",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796743914538
+      }
+    ],
+    "15.4 Create `LiveInboxTab.tsx`: compose `ROIMetricsStrip`, `ConversationList`, and `MessageThread` in a two-column layout; wire \"Pause AI / Take Over\" (UPDATE status to `human_takeover`, show `StaffReplyBox`), \"Resume AI\" (UPDATE to `ai_active`, hide `StaffReplyBox`), and \"Close Conversation\" (UPDATE to `closed`) buttons": [
+      {
+        "executionId": "3b8b0104-6067-4fdc-b87c-b1aaf35c1ea8",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796743922277
+      },
+      {
+        "executionId": "3b8b0104-6067-4fdc-b87c-b1aaf35c1ea8",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796744001119
+      }
+    ],
+    "15. Create Live Inbox tab components": [
+      {
+        "executionId": "3b8b0104-6067-4fdc-b87c-b1aaf35c1ea8",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796744001201
+      }
+    ],
+    "12.1 Identify the public clinic page component rendered at `/clinic/{slug}`; add a `useEffect` to fetch `public_clinic_ai_settings` for the slug; conditionally render `<ClinicChatWidget>` with the fetched props when `enabled = true` and the page `is_published = true`": [
+      {
+        "executionId": "a31e5213-944c-48fe-819c-bdfbdd043739",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796745130331
+      },
+      {
+        "executionId": "a31e5213-944c-48fe-819c-bdfbdd043739",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796745432435
+      }
+    ],
+    "12. Integrate `ClinicChatWidget` into the public clinic page": [
+      {
+        "executionId": "a31e5213-944c-48fe-819c-bdfbdd043739",
+        "chatSessionId": "sess_b7db70b1-2614-4f45-ab69-1bd589140d40",
+        "timestamp": 1796745432558
+      }
+    ]
+  }
+}
