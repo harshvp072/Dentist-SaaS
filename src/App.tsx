@@ -6,6 +6,7 @@ import { LoginPage } from '@/pages/auth/LoginPage'
 import { RegisterPage } from '@/pages/auth/RegisterPage'
 import { DashboardPage } from '@/pages/dashboard/DashboardPage'
 import { PatientsPage } from '@/pages/patients/PatientsPage'
+import { AddPatientPage } from '@/pages/patients/AddPatientPage'
 import { AppointmentsPage } from '@/pages/appointments/AppointmentsPage'
 import { SubscriptionPage } from '@/pages/settings/SubscriptionPage'
 import { PlaceholderPage } from '@/pages/PlaceholderPage'
@@ -52,7 +53,7 @@ export default function App() {
           <Route index element={<Navigate to="/dashboard" replace />} />
           <Route path="/dashboard"    element={<DashboardPage />} />
           <Route path="/patients"     element={<PatientsPage />} />
-          <Route path="/patients/new" element={<PlaceholderPage title="Add New Patient" description="Patient registration form — Phase 2 implementation." />} />
+          <Route path="/patients/new" element={<AddPatientPage />} />
           <Route path="/patients/:id" element={<PlaceholderPage title="Patient Profile" description="Full patient record view — Phase 2 implementation." />} />
 
           <Route path="/appointments"     element={<AppointmentsPage />} />
