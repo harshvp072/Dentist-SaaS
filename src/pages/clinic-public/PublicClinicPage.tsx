@@ -32,23 +32,35 @@ export function PublicClinicPage() {
 
   useEffect(() => {
     if (!slug) return
+
+    // Fetch clinic by slug directly
     ;(supabase as any)
       .from('clinics')
-      .select('id, name, city, address, phone, working_hours, clinic_website_settings(tagline, about_text, doctor_bio, doctor_qualifications, google_maps_embed, seo_title, seo_description, is_published)')
+      .select('id, name, city, address, phone, working_hours')
       .eq('slug', slug)
+      .eq('is_active', true)
       .maybeSingle()
-      .then(({ data }: { data: ClinicPublicData | null }) => {
-        setClinic(data)
-        if (data?.id) {
-          ;(supabase as any)
-            .from('public_clinic_ai_settings')
-            .select('clinic_id, enabled, assistant_name, welcome_message, emergency_phone')
-            .eq('clinic_id', data.id)
-            .maybeSingle()
-            .then(({ data: ai }: { data: PublicClinicAISettings | null }) => {
-              setAiSettings(ai)
-            })
-        }
+      .then(async ({ data: clinicData, error: _clinicErr }: { data: Omit<ClinicPublicData, 'clinic_website_settings'> | null; error: unknown }) => {
+        if (!clinicData) { setLoading(false); return }
+
+        // Fetch website settings separately
+        const { data: wsData, error: _wsErr } = await (supabase as any)
+          .from('clinic_website_settings')
+          .select('tagline, about_text, doctor_bio, doctor_qualifications, google_maps_embed, seo_title, seo_description, is_published')
+          .eq('clinic_id', clinicData.id)
+          .maybeSingle()
+
+
+        setClinic({ ...clinicData, clinic_website_settings: wsData ? [wsData] : [] })
+
+        // Fetch AI settings
+        const { data: ai } = await (supabase as any)
+          .from('public_clinic_ai_settings')
+          .select('clinic_id, enabled, assistant_name, welcome_message, emergency_phone')
+          .eq('clinic_id', clinicData.id)
+          .maybeSingle()
+
+        setAiSettings(ai)
         setLoading(false)
       })
   }, [slug])
