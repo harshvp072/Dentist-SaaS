@@ -2,6 +2,7 @@
 import { Outlet } from 'react-router-dom'
 import { Sidebar } from './Sidebar'
 import { TopBar } from './TopBar'
+import { StaffChatWidget } from '@/components/ai/StaffChatWidget'
 
 export function AppLayout() {
   return (
@@ -13,6 +14,8 @@ export function AppLayout() {
           <Outlet />
         </main>
       </div>
+      {/* AI Assistant — floating bottom-right on all staff pages */}
+      <StaffChatWidget />
     </div>
   )
 }
