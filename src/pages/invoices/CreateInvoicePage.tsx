@@ -50,8 +50,8 @@ export function CreateInvoicePage() {
   const [selectedPatient, setSelectedPatient] = useState<PatientOption | null>(null)
   const [saving, setSaving]                 = useState(false)
   const [serverError, setServerError]       = useState('')
-  const [showPackages, setShowPackages]     = useState(false)
-  const [appliedPackage, setAppliedPackage] = useState<string | null>(null)
+  const [showPackages, setShowPackages]       = useState(false)
+  const [appliedPackages, setAppliedPackages] = useState<PackageOption[]>([])
 
   const { register, handleSubmit, control, watch, setValue,
     formState: { errors } } = useForm<FormData>({
@@ -109,21 +109,36 @@ export function CreateInvoicePage() {
   })
 
   function applyPackage(pkg: PackageOption) {
-    // Replace current items with package items
-    const newItems = pkg.items.map(item => ({
-      description: item.name,
-      quantity:    1,
-      unit_price:  item.price,
-    }))
-    // Calculate discount percentage to match package price
-    const disc = pkg.original_price > 0
-      ? Math.max(0, Math.round((1 - pkg.total_price / pkg.original_price) * 100))
-      : 0
-    // Replace all fields
-    setValue('items', newItems as any)
-    setValue('discount', disc)
-    setAppliedPackage(pkg.name)
+    // APPEND items — don't replace existing ones
+    // Remove blank starter row if it's the only item and still empty
+    const currentItems = watchItems
+    const isStarterEmpty =
+      currentItems.length === 1 &&
+      !currentItems[0].description &&
+      Number(currentItems[0].unit_price) === 0
+
+    if (isStarterEmpty) {
+      // Replace the empty starter row with package items
+      setValue('items', pkg.items.map(i => ({ description: i.name, quantity: 1, unit_price: i.price })) as any)
+    } else {
+      // Append package items after existing ones
+      pkg.items.forEach(i => append({ description: i.name, quantity: 1, unit_price: i.price }))
+    }
+
+    // Track applied packages list
+    setAppliedPackages(prev => [...prev, pkg])
     setShowPackages(false)
+  }
+
+  function removePackage(pkgId: string) {
+    // Find the package, remove its items from the form
+    const pkg = appliedPackages.find(p => p.id === pkgId)
+    if (!pkg) return
+    // Remove items matching this package's treatments (by description)
+    const pkgNames = new Set(pkg.items.map(i => i.name))
+    const updated  = watchItems.filter(it => !pkgNames.has(it.description))
+    setValue('items', updated.length > 0 ? updated as any : [{ description: '', quantity: 1, unit_price: 0 }])
+    setAppliedPackages(prev => prev.filter(p => p.id !== pkgId))
   }
 
   // ── Generate invoice number ────────────────────────────────────────────────
@@ -277,16 +292,24 @@ export function CreateInvoicePage() {
                         </p>
                       </div>
                       {packages.map(pkg => {
-                        const savings = pkg.original_price - pkg.total_price
+                        const savings    = pkg.original_price - pkg.total_price
+                        const isApplied  = appliedPackages.some(p => p.id === pkg.id)
                         return (
                           <button key={pkg.id} type="button"
-                            className="w-full text-left px-4 py-3 hover:bg-teal-50 transition-colors border-b last:border-0"
+                            className={`w-full text-left px-4 py-3 hover:bg-teal-50 transition-colors border-b last:border-0 ${isApplied ? 'bg-teal-50/50' : ''}`}
                             onClick={() => applyPackage(pkg)}>
                             <div className="flex items-start justify-between gap-2">
                               <div className="min-w-0">
-                                <p className="text-sm font-semibold text-slate-900">{pkg.name}</p>
+                                <div className="flex items-center gap-1.5">
+                                  <p className="text-sm font-semibold text-slate-900">{pkg.name}</p>
+                                  {isApplied && (
+                                    <span className="text-[10px] bg-teal-100 text-teal-700 px-1.5 py-0.5 rounded-full">
+                                      Added ✓
+                                    </span>
+                                  )}
+                                </div>
                                 <p className="text-xs text-slate-400 mt-0.5">
-                                  {pkg.items.length} treatments included
+                                  {pkg.items.length} treatments · click to add again
                                 </p>
                               </div>
                               <div className="text-right shrink-0">
@@ -310,13 +333,33 @@ export function CreateInvoicePage() {
             </div>
           </CardHeader>
           <CardContent className="space-y-3">
-            {/* Applied package banner */}
-            {appliedPackage && (
-              <div className="flex items-center gap-2 rounded-lg bg-teal-50 border border-teal-200 px-3 py-2 text-sm">
-                <Tag className="h-4 w-4 text-teal-600 shrink-0" />
-                <span className="text-teal-800">Package applied: <strong>{appliedPackage}</strong></span>
-                <button type="button" className="ml-auto text-teal-500 hover:text-teal-700 text-xs underline"
-                  onClick={() => setAppliedPackage(null)}>clear</button>
+            {/* Applied packages — multiple tags */}
+            {appliedPackages.length > 0 && (
+              <div className="space-y-1.5">
+                <p className="text-xs text-slate-400 font-medium">Applied packages:</p>
+                <div className="flex flex-wrap gap-2">
+                  {appliedPackages.map(pkg => {
+                    const savings = pkg.original_price - pkg.total_price
+                    return (
+                      <div key={pkg.id}
+                        className="flex items-center gap-1.5 bg-teal-50 border border-teal-200 rounded-full pl-2.5 pr-1.5 py-1">
+                        <Tag className="h-3 w-3 text-teal-600 shrink-0" />
+                        <span className="text-xs font-medium text-teal-800">{pkg.name}</span>
+                        {savings > 0 && (
+                          <span className="text-[10px] text-green-600 bg-green-100 px-1.5 py-0.5 rounded-full">
+                            −{formatINR(savings)}
+                          </span>
+                        )}
+                        <button type="button"
+                          className="ml-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-teal-200 hover:bg-red-200 text-teal-700 hover:text-red-600 transition-colors"
+                          onClick={() => removePackage(pkg.id)}
+                          title="Remove package">
+                          ×
+                        </button>
+                      </div>
+                    )
+                  })}
+                </div>
               </div>
             )}
             {/* Header row */}
