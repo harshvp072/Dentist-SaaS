@@ -1,6 +1,6 @@
 import { Suspense, useRef, useState, useEffect, Component, ReactNode } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { OrbitControls, Html, Float } from '@react-three/drei'
+import { OrbitControls, Html } from '@react-three/drei'
 import * as THREE from 'three'
 import { ZoomIn, ZoomOut, RotateCcw, FlipHorizontal, Info, Layers } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -23,13 +23,9 @@ class CanvasErrorBoundary extends Component<
     if (this.state.hasError) {
       return (
         <div className="flex flex-col items-center justify-center h-full text-cyan-400 gap-3">
-          <p className="text-sm">WebGL error: {this.state.error}</p>
-          <button
-            className="text-xs border border-cyan-500/30 px-3 py-1.5 rounded-lg hover:bg-cyan-500/10"
-            onClick={() => this.setState({ hasError: false, error: '' })}
-          >
-            Retry
-          </button>
+          <p className="text-sm">WebGL error — please refresh the page</p>
+          <button className="text-xs border border-cyan-500/30 px-3 py-1.5 rounded-lg hover:bg-cyan-500/10"
+            onClick={() => this.setState({ hasError: false, error: '' })}>Retry</button>
         </div>
       )
     }
@@ -48,13 +44,13 @@ interface ToothData {
 }
 
 const CONDITIONS: Record<ToothCondition, { color: string; emissive: string; label: string }> = {
-  healthy:    { color: '#ddeef5', emissive: '#004466', label: 'Healthy' },
-  cavity:     { color: '#6b0000', emissive: '#cc1100', label: 'Cavity' },
-  filling:    { color: '#8a7040', emissive: '#cc8800', label: 'Filling' },
-  crown:      { color: '#b8960c', emissive: '#ddaa00', label: 'Crown' },
-  missing:    { color: '#111122', emissive: '#440044', label: 'Missing' },
-  root_canal: { color: '#3a0060', emissive: '#8800cc', label: 'Root Canal' },
-  extraction: { color: '#222222', emissive: '#cc3300', label: 'Needs Extraction' },
+  healthy:    { color: '#f0f4f8', emissive: '#005577', label: 'Healthy' },
+  cavity:     { color: '#7a1010', emissive: '#ff2200', label: 'Cavity' },
+  filling:    { color: '#8a7040', emissive: '#ddaa00', label: 'Filling' },
+  crown:      { color: '#c8a200', emissive: '#ffcc00', label: 'Crown' },
+  missing:    { color: '#0a0a1a', emissive: '#8800ff', label: 'Missing' },
+  root_canal: { color: '#3a0060', emissive: '#9900ff', label: 'Root Canal' },
+  extraction: { color: '#1a1a1a', emissive: '#ff4400', label: 'Needs Extraction' },
 }
 
 const TOOTH_NAMES: Record<number, string> = {
@@ -70,36 +66,47 @@ const TOOTH_NAMES: Record<number, string> = {
 
 function initTeeth(): ToothData[] {
   return [
-    ...[11,12,13,14,15,16,17,18],
-    ...[21,22,23,24,25,26,27,28],
-    ...[31,32,33,34,35,36,37,38],
-    ...[41,42,43,44,45,46,47,48],
+    ...[18,17,16,15,14,13,12,11], // upper right → left
+    ...[21,22,23,24,25,26,27,28], // upper left → right
+    ...[31,32,33,34,35,36,37,38], // lower left → right  (mirrors upper left)
+    ...[41,42,43,44,45,46,47,48], // lower right → left (mirrors upper right)
   ].map(n => ({ number: n, name: TOOTH_NAMES[n] ?? 'Tooth', condition: 'healthy' as ToothCondition, notes: '' }))
 }
 
-// ── Ambient particles (pure Three.js, no shader magic) ────────────────────────
+// ── Generate arch positions (proper U-shape) ──────────────────────────────────
+// rx = arch width, rz = arch depth. i=0 is the rightmost tooth.
+function archPositions(count: number, rx: number, rz: number): [number, number, number][] {
+  return Array.from({ length: count }, (_, i) => {
+    // Map i from 0..count-1 to angle 0..π (right to left)
+    const t     = i / (count - 1)
+    const angle = t * Math.PI
+    const x     = Math.cos(angle) * rx        // -rx to +rx
+    const z     = -Math.sin(angle) * rz + rz  // 0 at ends, rz at centre-front
+    return [x, 0, z] as [number, number, number]
+  })
+}
+
+// ── Ambient particles ─────────────────────────────────────────────────────────
 function Particles() {
   const ref = useRef<THREE.Points>(null)
-  const positions = new Float32Array(200 * 3)
-  for (let i = 0; i < 200; i++) {
-    positions[i * 3]     = (Math.random() - 0.5) * 14
-    positions[i * 3 + 1] = (Math.random() - 0.5) * 10
-    positions[i * 3 + 2] = (Math.random() - 0.5) * 14
+  const positions = new Float32Array(300 * 3)
+  for (let i = 0; i < 300; i++) {
+    positions[i * 3]     = (Math.random() - 0.5) * 18
+    positions[i * 3 + 1] = (Math.random() - 0.5) * 12
+    positions[i * 3 + 2] = (Math.random() - 0.5) * 18
   }
-  useFrame((_, delta) => {
-    if (ref.current) ref.current.rotation.y += delta * 0.04
-  })
+  useFrame((_, d) => { if (ref.current) ref.current.rotation.y += d * 0.03 })
   return (
     <points ref={ref}>
       <bufferGeometry>
         <bufferAttribute attach="attributes-position" args={[positions, 3]} />
       </bufferGeometry>
-      <pointsMaterial size={0.06} color="#00e5ff" transparent opacity={0.5} sizeAttenuation />
+      <pointsMaterial size={0.05} color="#00e5ff" transparent opacity={0.4} sizeAttenuation />
     </points>
   )
 }
 
-// ── Single tooth ──────────────────────────────────────────────────────────────
+// ── Single tooth mesh ─────────────────────────────────────────────────────────
 function ToothMesh({
   position, toothNumber, condition, isSelected, isHovered, onSelect, onHover, isUpper,
 }: {
@@ -115,41 +122,50 @@ function ToothMesh({
   const ref = useRef<THREE.Group>(null)
   const { color, emissive } = CONDITIONS[condition]
   const active = isSelected || isHovered
-  const d = toothNumber % 10  // digit
+  const d = toothNumber % 10
 
-  // Crown shape
-  const crownGeo = [6,7,8].includes(d)
-    ? new THREE.BoxGeometry(0.82, 0.9, 0.62)
-    : d === 3
-    ? new THREE.ConeGeometry(0.22, 1.1, 7)
-    : d === 4 || d === 5
-    ? new THREE.CylinderGeometry(0.24, 0.2, 0.9, 7)
-    : new THREE.CylinderGeometry(0.2, 0.17, 0.85, 7)
+  // Crown height and shape by tooth type
+  const isMolar    = d >= 6
+  const isPremolar = d === 4 || d === 5
+  const isCanine   = d === 3
+  const crownH     = isMolar ? 0.75 : isPremolar ? 0.70 : isCanine ? 0.85 : 0.65
+  const crownW     = isMolar ? 0.75 : isPremolar ? 0.52 : isCanine ? 0.42 : 0.38
+  const rootH      = isMolar ? 0.65 : 0.70
 
-  // Root shape
+  // Crown geometry
+  const crownGeo = isMolar
+    ? new THREE.BoxGeometry(crownW, crownH, crownW * 0.85)
+    : isPremolar
+    ? new THREE.CylinderGeometry(crownW * 0.5, crownW * 0.42, crownH, 8)
+    : isCanine
+    ? new THREE.ConeGeometry(crownW * 0.48, crownH, 8)
+    : new THREE.CylinderGeometry(crownW * 0.5, crownW * 0.42, crownH, 8)
+
   const rootGeo = new THREE.CylinderGeometry(
-    [6,7,8].includes(d) ? 0.18 : 0.13,
-    0.08,
-    [6,7,8].includes(d) ? 0.9 : 0.75,
-    6
+    isMolar ? 0.14 : 0.10, 0.06, rootH, 6
   )
 
-  const scale = active ? 1.1 : 1.0
+  // Crown sits above gum line; root goes below
+  const crownY = crownH / 2
+  const rootY  = isUpper ? -(rootH / 2) : (rootH / 2)
 
   useFrame((_, delta) => {
-    if (ref.current && active) {
-      ref.current.rotation.y += delta * 0.6
-    } else if (ref.current && ref.current.rotation.y !== 0) {
-      ref.current.rotation.y *= 0.9
+    if (!ref.current) return
+    if (active) {
+      ref.current.rotation.y += delta * 0.8
+    } else if (Math.abs(ref.current.rotation.y) > 0.01) {
+      ref.current.rotation.y *= 0.85
     }
   })
+
+  const scale = active ? 1.12 : 1.0
 
   return (
     <group position={position} ref={ref} scale={scale}>
       {/* Crown */}
       <mesh
         geometry={crownGeo}
-        position={[0, [6,7,8].includes(d) ? 0.45 : 0.52, 0]}
+        position={[0, crownY, 0]}
         onClick={e => { e.stopPropagation(); onSelect() }}
         onPointerOver={e => { e.stopPropagation(); onHover(true) }}
         onPointerOut={() => onHover(false)}
@@ -158,49 +174,43 @@ function ToothMesh({
         <meshStandardMaterial
           color={color}
           emissive={new THREE.Color(emissive)}
-          emissiveIntensity={active ? 0.9 : 0.25}
-          roughness={0.25}
+          emissiveIntensity={active ? 1.0 : 0.2}
+          roughness={0.2}
           metalness={0.05}
           transparent={condition === 'missing'}
-          opacity={condition === 'missing' ? 0.12 : 1}
+          opacity={condition === 'missing' ? 0.08 : 1}
         />
       </mesh>
 
       {/* Root */}
       {condition !== 'missing' && (
-        <mesh
-          geometry={rootGeo}
-          position={[0, isUpper ? -0.42 : 0.42, 0]}
-          castShadow
-        >
+        <mesh geometry={rootGeo} position={[0, rootY, 0]}>
           <meshStandardMaterial
-            color="#f0ddd0"
+            color="#f5e6d8"
             emissive={new THREE.Color(emissive)}
-            emissiveIntensity={active ? 0.3 : 0.05}
-            roughness={0.6}
-            metalness={0}
+            emissiveIntensity={active ? 0.2 : 0.03}
+            roughness={0.7}
           />
         </mesh>
       )}
 
-      {/* Glow ring when selected */}
+      {/* Selection ring */}
       {active && (
-        <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0.3, 0]}>
-          <torusGeometry args={[0.45, 0.025, 6, 24]} />
-          <meshBasicMaterial color={emissive} transparent opacity={0.85} />
+        <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, crownY, 0]}>
+          <torusGeometry args={[0.42, 0.022, 6, 24]} />
+          <meshBasicMaterial color={emissive} transparent opacity={0.9} />
         </mesh>
       )}
 
-      {/* Tooth number */}
+      {/* Number label */}
       <Html
-        position={[0, isUpper ? 1.6 : -1.6, 0]}
-        center
-        distanceFactor={14}
+        position={[0, isUpper ? crownH + 0.65 : -(crownH + 0.65), 0]}
+        center distanceFactor={13}
         style={{ pointerEvents: 'none' }}
       >
         <div className={cn(
-          'text-[9px] font-bold px-1 py-0.5 rounded select-none transition-all whitespace-nowrap',
-          active ? 'text-cyan-200 bg-black/90' : 'text-slate-500 bg-black/50'
+          'text-[9px] font-bold px-1 rounded select-none whitespace-nowrap',
+          active ? 'text-cyan-200 bg-black/90' : 'text-slate-500 bg-black/40'
         )}>
           {toothNumber}
         </div>
@@ -209,8 +219,33 @@ function ToothMesh({
   )
 }
 
-// ── Jaw arch ──────────────────────────────────────────────────────────────────
-function JawArch({
+// ── Gum arch (U-shaped tube) ─────────────────────────────────────────────────
+function GumArch({ isUpper }: { isUpper: boolean }) {
+  // Build a smooth U-shaped curve for the gum
+  const pts = Array.from({ length: 32 }, (_, i) => {
+    const t     = i / 31
+    const angle = t * Math.PI
+    const x     = Math.cos(angle) * 2.95
+    const z     = -Math.sin(angle) * 1.75 + 1.75
+    return new THREE.Vector3(x, 0, z)
+  })
+  const curve  = new THREE.CatmullRomCurve3(pts)
+  const tubeGeo = new THREE.TubeGeometry(curve, 48, 0.28, 8, false)
+
+  return (
+    <mesh geometry={tubeGeo}>
+      <meshStandardMaterial
+        color={isUpper ? '#be3a5a' : '#c04060'}
+        emissive="#550020"
+        emissiveIntensity={0.1}
+        roughness={0.85}
+      />
+    </mesh>
+  )
+}
+
+// ── Jaw group (upper or lower) ────────────────────────────────────────────────
+function Jaw({
   teeth, selectedTooth, hoveredTooth, onSelect, onHover, isUpper,
 }: {
   teeth: ToothData[]
@@ -220,27 +255,16 @@ function JawArch({
   onHover: (n: number | null) => void
   isUpper: boolean
 }) {
-  const positions: [number, number, number][] = teeth.map((_, i) => {
-    const t = i / (teeth.length - 1)         // 0 → 1
-
-    // Simple horizontal spread with gentle arc
-    const xPos = -3.2 + t * 6.4
-    const zPos = -Math.sin(t * Math.PI) * 1.8 + 0.9
-    return [xPos, 0, zPos]
-  })
+  // 16 teeth total per jaw (8 per quadrant), arch spanning ±2.95 in X, 1.75 depth in Z
+  const pos = archPositions(16, 2.95, 1.75)
 
   return (
     <group>
-      {/* Gum */}
-      <mesh position={[0, isUpper ? -0.1 : 0.1, 0.2]}>
-        <torusGeometry args={[3.0, 0.3, 6, 28, Math.PI]} />
-        <meshStandardMaterial color="#c04060" emissive="#660022" emissiveIntensity={0.15} roughness={0.9} />
-      </mesh>
-
+      <GumArch isUpper={isUpper} />
       {teeth.map((tooth, i) => (
         <ToothMesh
           key={tooth.number}
-          position={positions[i]}
+          position={pos[i]}
           toothNumber={tooth.number}
           condition={tooth.condition}
           isSelected={selectedTooth === tooth.number}
@@ -254,12 +278,11 @@ function JawArch({
   )
 }
 
-// ── Camera distance control ───────────────────────────────────────────────────
+// ── Camera distance ───────────────────────────────────────────────────────────
 function CameraDistance({ dist }: { dist: number }) {
   const { camera } = useThree()
   useEffect(() => {
-    const len = camera.position.length()
-    if (Math.abs(len - dist) > 0.1) camera.position.setLength(dist)
+    if (Math.abs(camera.position.length() - dist) > 0.5) camera.position.setLength(dist)
   }, [dist, camera])
   return null
 }
@@ -275,63 +298,72 @@ function Scene({
   onHover: (n: number | null) => void
   flipped: boolean
 }) {
+  // Upper jaw: teeth 11-28 in FDI order (right→left): 18,17..11,21,22..28
   const upper = teeth.filter(t => t.number >= 11 && t.number <= 28)
+    .sort((a, b) => {
+      const orderU = [18,17,16,15,14,13,12,11,21,22,23,24,25,26,27,28]
+      return orderU.indexOf(a.number) - orderU.indexOf(b.number)
+    })
+
+  // Lower jaw: teeth 31-48 in FDI order: 48,47..41,31,32..38  (mirrors upper)
   const lower = teeth.filter(t => t.number >= 31 && t.number <= 48)
+    .sort((a, b) => {
+      const orderL = [48,47,46,45,44,43,42,41,31,32,33,34,35,36,37,38]
+      return orderL.indexOf(a.number) - orderL.indexOf(b.number)
+    })
 
   return (
     <>
       <color attach="background" args={['#030b1a']} />
-      <ambientLight intensity={0.4} color="#112233" />
-      <directionalLight position={[0, 8, 5]} intensity={2.5} color="#ffffff" castShadow />
-      <pointLight position={[-4, 3, 3]} intensity={1.5} color="#0088ff" />
-      <pointLight position={[4, 3, 3]} intensity={1.5} color="#00ccff" />
-      <pointLight position={[0, -4, 2]} intensity={1.0} color="#0044aa" />
+      <ambientLight intensity={0.35} color="#0d1f33" />
+      <directionalLight position={[0, 10, 6]} intensity={2.5} color="#ffffff" />
+      <pointLight position={[-5, 4, 4]} intensity={1.2} color="#0088ff" />
+      <pointLight position={[5, 4, 4]} intensity={1.2} color="#00ccff" />
+      <pointLight position={[0, -4, 3]} intensity={0.8} color="#0044aa" />
 
       <Particles />
 
-      <Float speed={0.6} rotationIntensity={0.04} floatIntensity={0.08}>
-        <group scale={flipped ? [-1, 1, 1] : [1, 1, 1]}>
-          {/* Upper jaw */}
-          <group position={[0, 1.3, 0]}>
-            <JawArch
-              teeth={upper}
-              selectedTooth={selectedTooth}
-              hoveredTooth={hoveredTooth}
-              onSelect={onSelect}
-              onHover={onHover}
-              isUpper
-            />
-          </group>
-
-          {/* Lower jaw */}
-          <group position={[0, -1.3, 0]} rotation={[0, Math.PI, 0]}>
-            <JawArch
-              teeth={lower}
-              selectedTooth={selectedTooth}
-              hoveredTooth={hoveredTooth}
-              onSelect={onSelect}
-              onHover={onHover}
-              isUpper={false}
-            />
-          </group>
-
-          {/* Midline */}
-          <mesh>
-            <boxGeometry args={[0.015, 3, 0.015]} />
-            <meshBasicMaterial color="#00ffff" transparent opacity={0.25} />
-          </mesh>
+      <group scale={flipped ? [-1, 1, 1] : [1, 1, 1]}>
+        {/* Upper jaw — sits above, teeth point downward */}
+        <group position={[0, 1.4, 0]} rotation={[0, 0, 0]}>
+          <Jaw
+            teeth={upper}
+            selectedTooth={selectedTooth}
+            hoveredTooth={hoveredTooth}
+            onSelect={onSelect}
+            onHover={onHover}
+            isUpper
+          />
         </group>
-      </Float>
+
+        {/* Lower jaw — sits below, mirrored, teeth point upward */}
+        <group position={[0, -1.4, 0]} rotation={[0, 0, Math.PI]}>
+          <Jaw
+            teeth={lower}
+            selectedTooth={selectedTooth}
+            hoveredTooth={hoveredTooth}
+            onSelect={onSelect}
+            onHover={onHover}
+            isUpper={false}
+          />
+        </group>
+
+        {/* Midline indicator */}
+        <mesh position={[0, 0, 1.75]}>
+          <boxGeometry args={[0.012, 3, 0.012]} />
+          <meshBasicMaterial color="#00ffff" transparent opacity={0.2} />
+        </mesh>
+      </group>
     </>
   )
 }
 
-// ── Main page ─────────────────────────────────────────────────────────────────
+// ── Page ──────────────────────────────────────────────────────────────────────
 export function DentalChartPage() {
   const [teeth, setTeeth] = useState<ToothData[]>(initTeeth)
   const [selectedTooth, setSelectedTooth] = useState<number | null>(null)
   const [hoveredTooth, setHoveredTooth] = useState<number | null>(null)
-  const [camDist, setCamDist] = useState(14)
+  const [camDist, setCamDist] = useState(13)
   const [flipped, setFlipped] = useState(false)
 
   const selected = selectedTooth ? teeth.find(t => t.number === selectedTooth) : null
@@ -355,51 +387,35 @@ export function DentalChartPage() {
         {/* Top badge */}
         <div className="absolute top-3 left-3 z-10 flex items-center gap-2 bg-black/70 backdrop-blur rounded-xl px-3 py-1.5 border border-cyan-500/20">
           <div className="h-2 w-2 rounded-full bg-cyan-400 animate-pulse" />
-          <span className="text-xs font-semibold text-cyan-300 tracking-widest uppercase">
-            3D Dental Chart · FDI
-          </span>
+          <span className="text-xs font-semibold text-cyan-300 tracking-widest uppercase">3D Dental Chart · FDI</span>
         </div>
 
-        {/* Affected count */}
-        <div className="absolute top-3 right-3 z-10 text-xs text-cyan-500/70 bg-black/60 px-2.5 py-1.5 rounded-xl border border-cyan-900/30">
-          {teeth.filter(t => t.condition !== 'healthy').length} conditions recorded
+        <div className="absolute top-3 right-3 z-10 text-xs text-cyan-500/60 bg-black/60 px-2.5 py-1.5 rounded-xl border border-cyan-900/30">
+          {teeth.filter(t => t.condition !== 'healthy').length} conditions
         </div>
 
         {/* Controls */}
         <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-10 flex items-center gap-2">
           <div className="flex items-center gap-1 bg-black/70 backdrop-blur rounded-full px-3 py-2 border border-cyan-500/20">
-            <button onClick={() => setCamDist(d => Math.max(6, d - 2))} className="p-1.5 rounded-full hover:bg-cyan-500/20 text-cyan-400 transition-colors" title="Zoom In">
+            <button onClick={() => setCamDist(d => Math.max(6, d - 2))} className="p-1.5 rounded-full hover:bg-cyan-500/20 text-cyan-400 transition-colors">
               <ZoomIn className="h-4 w-4" />
             </button>
-            <button onClick={() => setCamDist(d => Math.min(24, d + 2))} className="p-1.5 rounded-full hover:bg-cyan-500/20 text-cyan-400 transition-colors" title="Zoom Out">
+            <button onClick={() => setCamDist(d => Math.min(24, d + 2))} className="p-1.5 rounded-full hover:bg-cyan-500/20 text-cyan-400 transition-colors">
               <ZoomOut className="h-4 w-4" />
             </button>
             <div className="w-px h-5 bg-cyan-900/60 mx-1" />
-            <button
-              onClick={() => setFlipped(f => !f)}
-              className={cn('p-1.5 rounded-full hover:bg-cyan-500/20 transition-colors', flipped ? 'text-cyan-200 bg-cyan-500/20' : 'text-cyan-500')}
-              title="Flip"
-            >
+            <button onClick={() => setFlipped(f => !f)} className={cn('p-1.5 rounded-full hover:bg-cyan-500/20 transition-colors', flipped ? 'text-cyan-200 bg-cyan-500/20' : 'text-cyan-500')}>
               <FlipHorizontal className="h-4 w-4" />
             </button>
-            <button
-              onClick={() => { setTeeth(initTeeth()); setSelectedTooth(null) }}
-              className="p-1.5 rounded-full hover:bg-red-500/20 text-cyan-500 hover:text-red-400 transition-colors"
-              title="Reset"
-            >
+            <button onClick={() => { setTeeth(initTeeth()); setSelectedTooth(null) }} className="p-1.5 rounded-full hover:bg-red-500/20 text-cyan-500 hover:text-red-400 transition-colors">
               <RotateCcw className="h-4 w-4" />
             </button>
           </div>
-          <span className="text-[10px] text-cyan-600/50 bg-black/50 px-2 py-1 rounded-full">Drag · Scroll · Click</span>
+          <span className="text-[10px] text-cyan-600/50 bg-black/50 px-2 py-1 rounded-full">Drag · Scroll · Click tooth</span>
         </div>
 
         <CanvasErrorBoundary>
-          <Canvas
-            camera={{ position: [0, 2, camDist], fov: 42 }}
-            shadows={false}
-            gl={{ antialias: true }}
-            style={{ background: '#030b1a' }}
-          >
+          <Canvas camera={{ position: [0, 3, camDist], fov: 42 }} shadows={false} style={{ background: '#030b1a' }}>
             <CameraDistance dist={camDist} />
             <Suspense fallback={null}>
               <Scene
@@ -411,15 +427,7 @@ export function DentalChartPage() {
                 flipped={flipped}
               />
             </Suspense>
-            <OrbitControls
-              enableDamping
-              dampingFactor={0.08}
-              minDistance={5}
-              maxDistance={28}
-              enablePan
-              enableZoom
-              enableRotate
-            />
+            <OrbitControls enableDamping dampingFactor={0.08} minDistance={5} maxDistance={28} enablePan enableZoom enableRotate />
           </Canvas>
         </CanvasErrorBoundary>
       </div>
@@ -427,24 +435,15 @@ export function DentalChartPage() {
       {/* Right panel */}
       <div className="w-72 flex flex-col gap-3 overflow-y-auto">
 
-        {/* Selected tooth */}
         {selected ? (
           <Card className="border-cyan-500/30 bg-slate-900 text-white">
             <CardHeader className="pb-2">
               <div className="flex items-center justify-between">
                 <CardTitle className="text-sm text-cyan-300 flex items-center gap-2">
-                  <span
-                    className="h-3 w-3 rounded-full"
-                    style={{ background: CONDITIONS[selected.condition].emissive, boxShadow: `0 0 6px ${CONDITIONS[selected.condition].emissive}` }}
-                  />
+                  <span className="h-3 w-3 rounded-full" style={{ background: CONDITIONS[selected.condition].emissive, boxShadow: `0 0 6px ${CONDITIONS[selected.condition].emissive}` }} />
                   Tooth #{selected.number}
                 </CardTitle>
-                <Badge style={{
-                  background: CONDITIONS[selected.condition].emissive + '33',
-                  color: CONDITIONS[selected.condition].emissive,
-                  border: `1px solid ${CONDITIONS[selected.condition].emissive}66`,
-                  fontSize: '10px',
-                }}>
+                <Badge style={{ background: CONDITIONS[selected.condition].emissive + '33', color: CONDITIONS[selected.condition].emissive, border: `1px solid ${CONDITIONS[selected.condition].emissive}66`, fontSize: '10px' }}>
                   {CONDITIONS[selected.condition].label}
                 </Badge>
               </div>
@@ -455,16 +454,10 @@ export function DentalChartPage() {
                 <p className="text-xs text-slate-500 mb-2 font-medium uppercase tracking-wider">Set Condition</p>
                 <div className="grid grid-cols-2 gap-1.5">
                   {(Object.entries(CONDITIONS) as [ToothCondition, typeof CONDITIONS[ToothCondition]][]).map(([key, val]) => (
-                    <button
-                      key={key}
-                      onClick={() => setCondition(key)}
-                      className={cn(
-                        'text-[10px] px-2 py-1.5 rounded-lg border transition-all text-left',
-                        selected.condition === key
-                          ? 'border-cyan-400/60 bg-cyan-500/15 text-cyan-200'
-                          : 'border-slate-700 bg-slate-800/60 text-slate-400 hover:border-slate-500'
-                      )}
-                    >
+                    <button key={key} onClick={() => setCondition(key)}
+                      className={cn('text-[10px] px-2 py-1.5 rounded-lg border transition-all text-left',
+                        selected.condition === key ? 'border-cyan-400/60 bg-cyan-500/15 text-cyan-200' : 'border-slate-700 bg-slate-800/60 text-slate-400 hover:border-slate-500'
+                      )}>
                       <span className="inline-block h-2 w-2 rounded-full mr-1.5" style={{ background: val.emissive }} />
                       {val.label}
                     </button>
@@ -473,13 +466,9 @@ export function DentalChartPage() {
               </div>
               <div>
                 <p className="text-xs text-slate-500 mb-1 font-medium uppercase tracking-wider">Notes</p>
-                <textarea
-                  value={selected.notes}
-                  onChange={e => setNotes(e.target.value)}
-                  placeholder="Clinical notes…"
-                  rows={3}
-                  className="w-full text-xs rounded-lg bg-slate-800 border border-slate-700 text-slate-200 placeholder-slate-600 px-2.5 py-2 resize-none focus:outline-none focus:border-cyan-500/60"
-                />
+                <textarea value={selected.notes} onChange={e => setNotes(e.target.value)}
+                  placeholder="Clinical notes…" rows={3}
+                  className="w-full text-xs rounded-lg bg-slate-800 border border-slate-700 text-slate-200 placeholder-slate-600 px-2.5 py-2 resize-none focus:outline-none focus:border-cyan-500/60" />
               </div>
             </CardContent>
           </Card>
@@ -511,9 +500,7 @@ export function DentalChartPage() {
                     <span className="h-2.5 w-2.5 rounded-full" style={{ background: val.emissive, boxShadow: `0 0 4px ${val.emissive}` }} />
                     <span className="text-xs text-slate-400">{val.label}</span>
                   </div>
-                  <span className={cn('text-xs font-medium tabular-nums', count > 0 ? 'text-white' : 'text-slate-700')}>
-                    {count}
-                  </span>
+                  <span className={cn('text-xs font-medium tabular-nums', count > 0 ? 'text-white' : 'text-slate-700')}>{count}</span>
                 </div>
               )
             })}
@@ -524,7 +511,6 @@ export function DentalChartPage() {
           </CardContent>
         </Card>
 
-        {/* Controls guide */}
         <Card className="border-slate-800 bg-slate-900/40 text-white">
           <CardContent className="p-3 space-y-1.5">
             <p className="text-[10px] font-semibold text-slate-600 uppercase tracking-wider">Controls</p>

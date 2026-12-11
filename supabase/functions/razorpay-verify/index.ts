@@ -21,22 +21,26 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { status: 200, headers: CORS_HEADERS })
   }
-
   if (req.method !== 'POST') {
     return corsJson(405, { error: 'method_not_allowed' })
   }
 
-  // ── Auth: require a valid Supabase JWT ──────────────────────────────────────
+  // ── Auth: validate JWT using Supabase's built-in JWT verification ──────────
+  // We use the anon client with the user's own token — this validates their
+  // session without needing the service role key for the auth check.
   const authHeader = req.headers.get('Authorization') ?? ''
   const token = authHeader.replace('Bearer ', '').trim()
   if (!token) return corsJson(401, { error: 'missing_token' })
 
   const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? ''
-  const serviceKey  = Deno.env.get('SB_SERVICE_KEY') ?? ''
-  const db = createClient(supabaseUrl, serviceKey)
+  const anonKey     = Deno.env.get('SUPABASE_ANON_KEY') ?? Deno.env.get('SB_ANON_KEY') ?? ''
 
-  // Verify the JWT and extract the user
-  const { data: { user }, error: authError } = await db.auth.getUser(token)
+  // Use user's JWT to verify their identity (anon client + user token = user-scoped client)
+  const userClient = createClient(supabaseUrl, anonKey, {
+    global: { headers: { Authorization: `Bearer ${token}` } }
+  })
+
+  const { data: { user }, error: authError } = await userClient.auth.getUser()
   if (authError || !user) {
     console.error('JWT error:', authError?.message)
     return corsJson(401, { error: 'invalid_token' })
@@ -60,32 +64,21 @@ Deno.serve(async (req) => {
 
   console.log('Request: user=%s clinic=%s plan=%s', user.id, clinic_id, plan_slug)
 
-  // ── Authorisation: verify the clinic exists and the user is associated ──────
-  // Strategy: check clinics.owner_id first (always set), then clinic_members.
-  // Service role bypasses RLS so this always works regardless of policy state.
-  const { data: clinic, error: clinicErr } = await db
-    .from('clinics')
-    .select('id, owner_id')
-    .eq('id', clinic_id)
+  // ── Verify the user belongs to this clinic using their own scoped client ───
+  // This uses the user's JWT so RLS applies — they can only see their own clinic_members rows.
+  const { data: membership } = await userClient
+    .from('clinic_members')
+    .select('clinic_id')
+    .eq('clinic_id', clinic_id)
+    .eq('user_id', user.id)
     .maybeSingle()
 
-  console.log('Clinic lookup: %s | owner=%s | err=%s', clinic?.id, clinic?.owner_id, clinicErr?.message)
-
-  if (!clinic) {
-    return corsJson(403, { error: 'clinic_not_found' })
+  if (!membership) {
+    console.error('No membership found for user=%s clinic=%s', user.id, clinic_id)
+    return corsJson(403, { error: 'forbidden' })
   }
 
-  const isOwner = clinic.owner_id === user.id
-  if (!isOwner) {
-    const { data: mem } = await db
-      .from('clinic_members')
-      .select('id')
-      .eq('user_id', user.id)
-      .eq('clinic_id', clinic_id)
-      .maybeSingle()
-    console.log('Member lookup: %s', mem?.id)
-    if (!mem) return corsJson(403, { error: 'forbidden' })
-  }
+  console.log('Membership verified for clinic=%s', clinic_id)
 
   // ── Verify payment with Razorpay ────────────────────────────────────────────
   const rzpKeyId     = Deno.env.get('RAZORPAY_KEY_ID') ?? ''
@@ -113,8 +106,9 @@ Deno.serve(async (req) => {
     }
   }
 
-  // ── Resolve plan UUID from slug ─────────────────────────────────────────────
-  const { data: plan } = await db
+  // ── Activate subscription using user's scoped client ───────────────────────
+  // The user's JWT + RLS means they can only update their own clinic's subscription.
+  const { data: plan } = await userClient
     .from('subscription_plans')
     .select('id, slug')
     .eq('slug', plan_slug)
@@ -122,11 +116,10 @@ Deno.serve(async (req) => {
     .maybeSingle()
 
   if (!plan) {
-    console.error('Plan not found for slug:', plan_slug)
+    console.error('Plan not found:', plan_slug)
     return corsJson(404, { error: 'plan_not_found' })
   }
 
-  // ── Activate subscription ───────────────────────────────────────────────────
   const now         = new Date()
   const periodStart = now.toISOString()
   const periodEnd   = new Date(
@@ -135,7 +128,7 @@ Deno.serve(async (req) => {
       : new Date(now).setMonth(now.getMonth() + 1)
   ).toISOString()
 
-  const { data: existingSub } = await db
+  const { data: existingSub } = await userClient
     .from('subscriptions')
     .select('id')
     .eq('clinic_id', clinic_id)
@@ -143,9 +136,9 @@ Deno.serve(async (req) => {
 
   let subError: unknown
   if (existingSub) {
-    const { error } = await (db.from('subscriptions') as any)
+    const { error } = await (userClient.from('subscriptions') as any)
       .update({
-        plan_id:                  plan.id,
+        plan_id:                  (plan as any).id,
         status:                   'active',
         current_period_start:     periodStart,
         current_period_end:       periodEnd,
@@ -153,13 +146,13 @@ Deno.serve(async (req) => {
         razorpay_subscription_id: payment_id,
         updated_at:               new Date().toISOString(),
       })
-      .eq('id', existingSub.id)
+      .eq('id', (existingSub as any).id)
     subError = error
   } else {
-    const { error } = await (db.from('subscriptions') as any)
+    const { error } = await (userClient.from('subscriptions') as any)
       .insert({
         clinic_id,
-        plan_id:                  plan.id,
+        plan_id:                  (plan as any).id,
         status:                   'active',
         current_period_start:     periodStart,
         current_period_end:       periodEnd,
@@ -169,15 +162,15 @@ Deno.serve(async (req) => {
   }
 
   if (subError) {
-    console.error('DB error activating subscription:', subError)
-    return corsJson(500, { error: 'db_error' })
+    console.error('DB error:', subError)
+    return corsJson(500, { error: 'db_error', detail: String(subError) })
   }
 
   console.log('Subscription activated: clinic=%s plan=%s', clinic_id, plan_slug)
 
   return corsJson(200, {
     success:    true,
-    plan_slug:  plan.slug,
+    plan_slug:  (plan as any).slug,
     status:     'active',
     period_end: periodEnd,
   })
