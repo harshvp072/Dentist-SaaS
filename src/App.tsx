@@ -14,6 +14,7 @@ import { BookAppointmentPage } from '@/pages/appointments/BookAppointmentPage'
 import { InvoicesPage } from '@/pages/invoices/InvoicesPage'
 import { CreateInvoicePage } from '@/pages/invoices/CreateInvoicePage'
 import { SubscriptionPage } from '@/pages/settings/SubscriptionPage'
+import { ClinicSettingsPage } from '@/pages/settings/ClinicSettingsPage'
 import { PlaceholderPage } from '@/pages/PlaceholderPage'
 import { Skeleton } from '@/components/ui/skeleton'
 
@@ -104,7 +105,7 @@ export default function App() {
           <Route path="/reports"   element={<PlaceholderPage title="Reports" description="PDF and CSV reports — Phase 5." />} />
 
           {/* Settings */}
-          <Route path="/settings/clinic"       element={<PlaceholderPage title="Clinic Profile" />} />
+          <Route path="/settings/clinic"       element={<ClinicSettingsPage />} />
           <Route path="/settings/subscription" element={<SubscriptionPage />} />
           <Route path="/settings/integrations" element={<PlaceholderPage title="Integrations" description="Razorpay, WhatsApp, Google Maps — Phase 4." />} />
           <Route path="/settings/account"      element={<PlaceholderPage title="Account Settings" />} />
