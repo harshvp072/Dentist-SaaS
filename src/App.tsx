@@ -42,7 +42,8 @@ import { ClinicSettingsPage }   from '@/pages/settings/ClinicSettingsPage'
 import { AccountSettingsPage }  from '@/pages/settings/AccountSettingsPage'
 import { IntegrationsPage }     from '@/pages/settings/IntegrationsPage'
 import { ClinicWebsitePage }    from '@/pages/website/ClinicWebsitePage'
-import { PlaceholderPage }      from '@/pages/PlaceholderPage'
+import { ReviewsPage }          from '@/pages/reviews/ReviewsPage'
+// PlaceholderPage kept for future use
 import { Skeleton }             from '@/components/ui/skeleton'
 
 // ── Loading spinner ───────────────────────────────────────────────────────────
@@ -149,7 +150,7 @@ export default function App() {
           {/* Growth */}
           <Route path="/website"    element={<ClinicWebsitePage />} />
           <Route path="/follow-ups" element={<FollowUpsPage />} />
-          <Route path="/reviews"    element={<PlaceholderPage title="Reviews" description="Patient review collection coming soon." />} />
+          <Route path="/reviews"    element={<ReviewsPage />} />
           <Route path="/analytics"  element={<AnalyticsPage />} />
 
           {/* Management */}

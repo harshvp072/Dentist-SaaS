@@ -1,19 +1,38 @@
 import { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Plus, FileText, Search, Download } from 'lucide-react'
+import { Plus, FileText, Search, Download, Loader2 } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/contexts/AuthContext'
 import { formatDate } from '@/lib/utils'
+import { printPrescription } from '@/lib/printPrescription'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Card, CardContent } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { AddPrescriptionModal } from './AddPrescriptionModal'
 
+type PrescriptionRow = {
+  id: string
+  prescription_date: string
+  diagnosis: string | null
+  notes: string | null
+  doctor_id: string | null
+  patients: { full_name: string; phone: string } | null
+  prescription_items: Array<{
+    id: string
+    medicine_name: string
+    dosage: string | null
+    frequency: string | null
+    duration: string | null
+    instructions: string | null
+  }>
+}
+
 export function PrescriptionsPage() {
-  const { clinic } = useAuth()
-  const [search, setSearch]   = useState('')
-  const [showAdd, setShowAdd] = useState(false)
+  const { clinic, profile } = useAuth()
+  const [search, setSearch]     = useState('')
+  const [showAdd, setShowAdd]   = useState(false)
+  const [printing, setPrinting] = useState<string | null>(null)
   const qc = useQueryClient()
 
   const { data: prescriptions, isLoading } = useQuery({
@@ -28,17 +47,50 @@ export function PrescriptionsPage() {
         .order('prescription_date', { ascending: false })
         .limit(50)
       if (error) throw error
-      return (data ?? []) as Array<{
-        id: string; prescription_date: string; diagnosis: string | null
-        patients: { full_name: string; phone: string } | null
-        prescription_items: Array<{ id: string; medicine_name: string; dosage: string | null; frequency: string | null; duration: string | null }>
-      }>
+      return (data ?? []) as PrescriptionRow[]
     },
   })
 
   const filtered = (prescriptions ?? []).filter(p =>
     !search || p.patients?.full_name.toLowerCase().includes(search.toLowerCase())
   )
+
+  async function handlePrint(rx: PrescriptionRow) {
+    if (!clinic) return
+    setPrinting(rx.id)
+    try {
+      // Fetch doctor name if doctor_id exists
+      let doctorName = profile?.full_name ?? null
+      if (rx.doctor_id && rx.doctor_id !== profile?.id) {
+        const { data: doc } = await supabase
+          .from('profiles').select('full_name').eq('id', rx.doctor_id).maybeSingle()
+        doctorName = (doc as { full_name: string | null } | null)?.full_name ?? doctorName
+      }
+
+      printPrescription({
+        prescription: {
+          prescription_date: rx.prescription_date,
+          diagnosis:         rx.diagnosis,
+          notes:             rx.notes,
+        },
+        patient: {
+          full_name: rx.patients?.full_name ?? 'Unknown',
+          phone:     rx.patients?.phone ?? '',
+        },
+        clinic: {
+          name:                clinic.name,
+          address:             clinic.address,
+          city:                clinic.city,
+          phone:               clinic.phone,
+          registration_number: clinic.registration_number,
+        },
+        doctor: { full_name: doctorName },
+        items:  rx.prescription_items,
+      })
+    } finally {
+      setPrinting(null)
+    }
+  }
 
   return (
     <div className="space-y-6 animate-fade-in">
@@ -85,7 +137,7 @@ export function PrescriptionsPage() {
                         {rx.prescription_items.slice(0, 4).map(item => (
                           <span key={item.id} className="text-xs bg-teal-50 text-teal-700 border border-teal-100 px-2 py-0.5 rounded-full">
                             {item.medicine_name}
-                            {item.dosage ? ` ${item.dosage}` : ''}
+                            {item.dosage    ? ` ${item.dosage}`    : ''}
                             {item.frequency ? ` · ${item.frequency}` : ''}
                           </span>
                         ))}
@@ -94,8 +146,16 @@ export function PrescriptionsPage() {
                         )}
                       </div>
                     </div>
-                    <Button size="sm" variant="ghost" title="Download PDF (Phase 3)">
-                      <Download className="h-4 w-4" />
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      title="Print / Save as PDF"
+                      disabled={printing === rx.id}
+                      onClick={() => handlePrint(rx)}
+                    >
+                      {printing === rx.id
+                        ? <Loader2 className="h-4 w-4 animate-spin" />
+                        : <Download className="h-4 w-4" />}
                     </Button>
                   </div>
                 </div>
