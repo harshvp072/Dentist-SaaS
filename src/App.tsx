@@ -21,9 +21,14 @@ import { ExpensesPage } from '@/pages/expenses/ExpensesPage'
 import { PaymentsPage } from '@/pages/payments/PaymentsPage'
 import { StaffPage } from '@/pages/staff/StaffPage'
 import { AnalyticsPage } from '@/pages/analytics/AnalyticsPage'
+import { InventoryPage } from '@/pages/inventory/InventoryPage'
+import { FollowUpsPage } from '@/pages/followups/FollowUpsPage'
+import { ReportsPage } from '@/pages/reports/ReportsPage'
 import { SubscriptionPage } from '@/pages/settings/SubscriptionPage'
 import { ClinicSettingsPage } from '@/pages/settings/ClinicSettingsPage'
 import { AccountSettingsPage } from '@/pages/settings/AccountSettingsPage'
+import { IntegrationsPage } from '@/pages/settings/IntegrationsPage'
+import { ClinicWebsitePage } from '@/pages/website/ClinicWebsitePage'
 import { PlaceholderPage } from '@/pages/PlaceholderPage'
 import { Skeleton } from '@/components/ui/skeleton'
 
@@ -103,20 +108,20 @@ export default function App() {
           <Route path="/expenses"     element={<ExpensesPage />} />
 
           {/* Growth */}
-          <Route path="/website"    element={<PlaceholderPage title="Clinic Website" description="Public clinic page builder — Phase 4." />} />
-          <Route path="/follow-ups" element={<PlaceholderPage title="Patient Follow-ups" description="WhatsApp & email automation — Phase 4." />} />
-          <Route path="/reviews"    element={<PlaceholderPage title="Reviews" />} />
+          <Route path="/website"    element={<ClinicWebsitePage />} />
+          <Route path="/follow-ups" element={<FollowUpsPage />} />
+          <Route path="/reviews"    element={<PlaceholderPage title="Reviews" description="Patient review collection coming soon." />} />
           <Route path="/analytics"  element={<AnalyticsPage />} />
 
           {/* Management */}
           <Route path="/staff"     element={<StaffPage />} />
-          <Route path="/inventory" element={<PlaceholderPage title="Inventory" description="Dental supplies inventory — Phase 5." />} />
-          <Route path="/reports"   element={<PlaceholderPage title="Reports" description="PDF and CSV reports — Phase 5." />} />
+          <Route path="/inventory" element={<InventoryPage />} />
+          <Route path="/reports"   element={<ReportsPage />} />
 
           {/* Settings */}
           <Route path="/settings/clinic"       element={<ClinicSettingsPage />} />
           <Route path="/settings/subscription" element={<SubscriptionPage />} />
-          <Route path="/settings/integrations" element={<PlaceholderPage title="Integrations" description="Razorpay, WhatsApp, Google Maps — Phase 4." />} />
+          <Route path="/settings/integrations" element={<IntegrationsPage />} />
           <Route path="/settings/account"      element={<AccountSettingsPage />} />
         </Route>
 
