@@ -19,6 +19,23 @@ function formatTimestamp(createdAt: string): string {
   }
 }
 
+// Render **bold** markdown as <strong> and newlines as <br>
+function renderMarkdown(text: string): React.ReactNode {
+  const parts = text.split(/(\*\*[^*]+\*\*)/g)
+  return parts.map((part, i) => {
+    if (part.startsWith('**') && part.endsWith('**')) {
+      return <strong key={i}>{part.slice(2, -2)}</strong>
+    }
+    // Split on newlines to render line breaks
+    return part.split('\n').map((line, j, arr) => (
+      <React.Fragment key={`${i}-${j}`}>
+        {line}
+        {j < arr.length - 1 && <br />}
+      </React.Fragment>
+    ))
+  })
+}
+
 function ChatMessage({ role, content, createdAt, children }: ChatMessageProps) {
   const isUser = role === 'user'
   const isStaff = role === 'staff'
@@ -41,7 +58,7 @@ function ChatMessage({ role, content, createdAt, children }: ChatMessageProps) {
               Staff
             </span>
           )}
-          <p className="whitespace-pre-wrap break-words leading-relaxed">{content}</p>
+          <p className="break-words leading-relaxed">{renderMarkdown(content)}</p>
         </div>
         {children && <div className="mt-2">{children}</div>}
         <span

@@ -29,7 +29,7 @@ Deno.serve(async (req: Request) => {
   const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
   const SB_KEY       = Deno.env.get("SB_SERVICE_KEY") ?? "";
   const GEMINI_KEY   = Deno.env.get("GEMINI_API_KEY") ?? "";
-  const MODEL        = Deno.env.get("GEMINI_MODEL") ?? "gemini-3.8-flash";
+  const MODEL        = Deno.env.get("GEMINI_MODEL") ?? "gemini-flash-latest";
 
   console.log("env:", !!SUPABASE_URL, !!SB_KEY, !!GEMINI_KEY, MODEL);
 
