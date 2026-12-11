@@ -1128,7 +1128,7 @@ Deno.serve(async (req: Request) => {
 
   // Env (server-side only, never exposed)
   const supabaseUrl = Deno.env.get("SUPABASE_URL");
-  const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  const serviceRoleKey = Deno.env.get("SB_SERVICE_KEY");
   if (!supabaseUrl || !serviceRoleKey) {
     return corsJson(500, { error: "server_misconfigured" });
   }

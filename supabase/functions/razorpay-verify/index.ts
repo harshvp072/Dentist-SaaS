@@ -32,7 +32,7 @@ Deno.serve(async (req) => {
   if (!token) return corsJson(401, { error: 'missing_token' })
 
   const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? ''
-  const serviceKey  = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
+  const serviceKey  = Deno.env.get('SB_SERVICE_KEY') ?? ''
   const db = createClient(supabaseUrl, serviceKey)
 
   // Verify the JWT and extract the user
