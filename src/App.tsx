@@ -47,6 +47,7 @@ import { ClinicWebsitePage }    from '@/pages/website/ClinicWebsitePage'
 import { ReviewsPage }          from '@/pages/reviews/ReviewsPage'
 import { AIAgentPage }         from '@/pages/ai-agent/AIAgentPage'
 import { PublicClinicPage }     from '@/pages/clinic-public/PublicClinicPage'
+import { DentalChartPage }      from '@/pages/dental-chart/DentalChartPage'
 // PlaceholderPage kept for future use
 import { Skeleton }             from '@/components/ui/skeleton'
 
@@ -147,6 +148,7 @@ export default function App() {
           <Route path="/treatments"       element={<TreatmentsPage />} />
           <Route path="/prescriptions"    element={<PrescriptionsPage />} />
           <Route path="/prescriptions/new" element={<PrescriptionsPage />} />
+          <Route path="/dental-chart"     element={<DentalChartPage />} />
 
           {/* Finance */}
           <Route path="/invoices"     element={<InvoicesPage />} />

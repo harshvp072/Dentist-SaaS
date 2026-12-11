@@ -8,7 +8,7 @@ import {
   LayoutDashboard, Users, CalendarDays, Stethoscope, FileText,
   Receipt, CreditCard, TrendingDown, Bell,
   BarChart3, ClipboardList, Settings, Plug,
-  ChevronLeft, ChevronRight, Zap, Tag, Bot, Lock,
+  ChevronLeft, ChevronRight, Zap, Tag, Bot, Lock, Scan,
 } from 'lucide-react'
 import { useAIAccess } from '@/hooks/useAIAccess'
 
@@ -28,6 +28,7 @@ const STAFF_NAV: NavGroup[] = [
       { label: 'Appointments',  href: '/appointments',  icon: CalendarDays },
       { label: 'Quick Book',    href: '/quick-book',    icon: Zap },
       { label: 'Treatments',    href: '/treatments',    icon: Stethoscope },
+      { label: 'Dental Chart',  href: '/dental-chart',  icon: Scan },
       { label: 'Prescriptions', href: '/prescriptions', icon: FileText },
     ],
   },
