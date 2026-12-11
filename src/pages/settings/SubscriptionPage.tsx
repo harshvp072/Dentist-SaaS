@@ -128,14 +128,6 @@ export function SubscriptionPage() {
 
     const amount = (billing === 'monthly' ? plan.monthlyPrice : plan.yearlyPrice) * 100 // paise
 
-    // Resolve plan_id from Supabase
-    const { data: planRow } = await supabase
-      .from('subscription_plans')
-      .select('id')
-      .eq('slug', planId)
-      .maybeSingle()
-
-    const dbPlanId = (planRow as { id: string } | null)?.id
 
     // Load Razorpay script dynamically
     const script = document.createElement('script')
@@ -168,7 +160,7 @@ export function SubscriptionPage() {
                 },
                 body: JSON.stringify({
                   payment_id: response.razorpay_payment_id,
-                  plan_id:    dbPlanId,
+                  plan_slug:  planId,
                   clinic_id:  clinic!.id,
                   billing,
                 }),

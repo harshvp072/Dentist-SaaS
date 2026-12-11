@@ -43,19 +43,22 @@ Deno.serve(async (req) => {
   if (authError || !user) return corsJson(401, { error: 'invalid_token' })
 
   // ── Parse body ──────────────────────────────────────────────────────────────
-  let body: { payment_id?: string; plan_id?: string; clinic_id?: string; billing?: string }
+  let body: { payment_id?: string; plan_slug?: string; clinic_id?: string; billing?: string }
   try {
     body = await req.json()
   } catch {
     return corsJson(400, { error: 'invalid_json' })
   }
 
-  const { payment_id, plan_id, clinic_id, billing } = body
-  if (!payment_id || !plan_id || !clinic_id) {
-    return corsJson(400, { error: 'missing_fields', required: ['payment_id', 'plan_id', 'clinic_id'] })
+  const { payment_id, plan_slug, clinic_id, billing } = body
+  if (!payment_id || !plan_slug || !clinic_id) {
+    return corsJson(400, { error: 'missing_fields', required: ['payment_id', 'plan_slug', 'clinic_id'] })
   }
 
-  // ── Authorisation: caller must belong to the clinic ─────────────────────────
+  // ── Authorisation: caller must be a member OR the owner of the clinic ────────
+  // Check clinic_members first (staff/receptionist), then fall back to
+  // clinics.owner_id (the original registering dentist may not always have
+  // a clinic_members row depending on the onboarding migration version).
   const { data: member } = await db
     .from('clinic_members')
     .select('id')
@@ -64,7 +67,17 @@ Deno.serve(async (req) => {
     .eq('is_active', true)
     .maybeSingle()
 
-  if (!member) return corsJson(403, { error: 'forbidden' })
+  if (!member) {
+    // Fall back: check if the user is the clinic owner directly
+    const { data: ownedClinic } = await db
+      .from('clinics')
+      .select('id')
+      .eq('id', clinic_id)
+      .eq('owner_id', user.id)
+      .maybeSingle()
+
+    if (!ownedClinic) return corsJson(403, { error: 'forbidden' })
+  }
 
   // ── Verify payment with Razorpay ────────────────────────────────────────────
   const rzpKeyId     = Deno.env.get('RAZORPAY_KEY_ID') ?? ''
@@ -107,7 +120,8 @@ Deno.serve(async (req) => {
   const { data: plan } = await db
     .from('subscription_plans')
     .select('id, slug')
-    .eq('id', plan_id)
+    .eq('slug', plan_slug)
+    .eq('is_active', true)
     .maybeSingle()
 
   if (!plan) return corsJson(404, { error: 'plan_not_found' })
