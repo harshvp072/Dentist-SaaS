@@ -12,6 +12,7 @@ interface AuthContextValue {
   profile: Profile | null
   clinic: Clinic | null
   loading: boolean
+  needsOnboarding: boolean
   signIn: (email: string, password: string) => Promise<{ error: Error | null }>
   signUp: (email: string, password: string, fullName: string) => Promise<{ error: Error | null }>
   signOut: () => Promise<void>
@@ -26,6 +27,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [profile, setProfile] = useState<Profile | null>(null)
   const [clinic, setClinic] = useState<Clinic | null>(null)
   const [loading, setLoading] = useState(true)
+  const [needsOnboarding, setNeedsOnboarding] = useState(false)
 
   async function loadProfile(userId: string) {
     const { data: profileData } = await supabase
@@ -54,6 +56,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           .eq('id', clinicId)
           .single()
         setClinic(clinicData)
+        setNeedsOnboarding(false)
+      } else {
+        setClinic(null)
+        setNeedsOnboarding(true)
       }
     }
   }
@@ -82,6 +88,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         } else {
           setProfile(null)
           setClinic(null)
+          setNeedsOnboarding(false)
         }
         setLoading(false)
       }
@@ -108,11 +115,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     await supabase.auth.signOut()
     setProfile(null)
     setClinic(null)
+    setNeedsOnboarding(false)
   }
 
   return (
     <AuthContext.Provider
-      value={{ session, user, profile, clinic, loading, signIn, signUp, signOut, refreshProfile }}
+      value={{ session, user, profile, clinic, loading, needsOnboarding, signIn, signUp, signOut, refreshProfile }}
     >
       {children}
     </AuthContext.Provider>
