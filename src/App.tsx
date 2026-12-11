@@ -11,15 +11,19 @@ import { AddPatientPage } from '@/pages/patients/AddPatientPage'
 import { PatientProfilePage } from '@/pages/patients/PatientProfilePage'
 import { AppointmentsPage } from '@/pages/appointments/AppointmentsPage'
 import { BookAppointmentPage } from '@/pages/appointments/BookAppointmentPage'
+import { AppointmentDetailPage } from '@/pages/appointments/AppointmentDetailPage'
 import { InvoicesPage } from '@/pages/invoices/InvoicesPage'
 import { CreateInvoicePage } from '@/pages/invoices/CreateInvoicePage'
+import { InvoiceDetailPage } from '@/pages/invoices/InvoiceDetailPage'
 import { TreatmentsPage } from '@/pages/treatments/TreatmentsPage'
 import { PrescriptionsPage } from '@/pages/prescriptions/PrescriptionsPage'
 import { ExpensesPage } from '@/pages/expenses/ExpensesPage'
 import { PaymentsPage } from '@/pages/payments/PaymentsPage'
 import { StaffPage } from '@/pages/staff/StaffPage'
+import { AnalyticsPage } from '@/pages/analytics/AnalyticsPage'
 import { SubscriptionPage } from '@/pages/settings/SubscriptionPage'
 import { ClinicSettingsPage } from '@/pages/settings/ClinicSettingsPage'
+import { AccountSettingsPage } from '@/pages/settings/AccountSettingsPage'
 import { PlaceholderPage } from '@/pages/PlaceholderPage'
 import { Skeleton } from '@/components/ui/skeleton'
 
@@ -84,7 +88,7 @@ export default function App() {
           {/* Appointments */}
           <Route path="/appointments"     element={<AppointmentsPage />} />
           <Route path="/appointments/new" element={<BookAppointmentPage />} />
-          <Route path="/appointments/:id" element={<PlaceholderPage title="Appointment Details" description="Full appointment management coming in Phase 2." />} />
+          <Route path="/appointments/:id" element={<AppointmentDetailPage />} />
 
           {/* Treatments */}
           <Route path="/treatments"    element={<TreatmentsPage />} />
@@ -94,7 +98,7 @@ export default function App() {
           {/* Finance */}
           <Route path="/invoices"     element={<InvoicesPage />} />
           <Route path="/invoices/new" element={<CreateInvoicePage />} />
-          <Route path="/invoices/:id" element={<PlaceholderPage title="Invoice Detail" description="Invoice detail view coming soon." />} />
+          <Route path="/invoices/:id" element={<InvoiceDetailPage />} />
           <Route path="/payments"     element={<PaymentsPage />} />
           <Route path="/expenses"     element={<ExpensesPage />} />
 
@@ -102,7 +106,7 @@ export default function App() {
           <Route path="/website"    element={<PlaceholderPage title="Clinic Website" description="Public clinic page builder — Phase 4." />} />
           <Route path="/follow-ups" element={<PlaceholderPage title="Patient Follow-ups" description="WhatsApp & email automation — Phase 4." />} />
           <Route path="/reviews"    element={<PlaceholderPage title="Reviews" />} />
-          <Route path="/analytics"  element={<PlaceholderPage title="Analytics" description="Charts and insights — Phase 5." />} />
+          <Route path="/analytics"  element={<AnalyticsPage />} />
 
           {/* Management */}
           <Route path="/staff"     element={<StaffPage />} />
@@ -113,7 +117,7 @@ export default function App() {
           <Route path="/settings/clinic"       element={<ClinicSettingsPage />} />
           <Route path="/settings/subscription" element={<SubscriptionPage />} />
           <Route path="/settings/integrations" element={<PlaceholderPage title="Integrations" description="Razorpay, WhatsApp, Google Maps — Phase 4." />} />
-          <Route path="/settings/account"      element={<PlaceholderPage title="Account Settings" />} />
+          <Route path="/settings/account"      element={<AccountSettingsPage />} />
         </Route>
 
         {/* Catch-all */}
