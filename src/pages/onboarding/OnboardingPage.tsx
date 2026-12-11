@@ -57,6 +57,14 @@ export function OnboardingPage() {
     if (!user) return
     setSaving(true); setServerError('')
     try {
+      // Ensure the session JWT is active before making authenticated DB calls
+      const { data: { session } } = await supabase.auth.getSession()
+      if (!session) {
+        setServerError('Session expired. Please sign in again.')
+        setSaving(false)
+        return
+      }
+
       const slug = slugify(data.clinic_name)
 
       // 1. Create clinic
