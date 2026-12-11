@@ -19,7 +19,7 @@ export interface Database {
           full_name: string | null
           phone: string | null
           avatar_url: string | null
-          role: 'super_admin' | 'clinic_owner' | 'dentist' | 'receptionist' | 'staff'
+          role: 'super_admin' | 'clinic_owner' | 'dentist' | 'receptionist' | 'staff' | 'patient'
           created_at: string
           updated_at: string
         }
@@ -82,6 +82,7 @@ export interface Database {
           current_medications: string | null
           notes: string | null
           is_active: boolean
+          user_id: string | null
           created_at: string
           updated_at: string
         }
