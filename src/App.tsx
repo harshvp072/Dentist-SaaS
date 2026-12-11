@@ -94,7 +94,7 @@ function PatientRoute({ children }: { children: React.ReactNode }) {
 // ── Onboarding guard ──────────────────────────────────────────────────────────
 function OnboardingGuard({ children }: { children: React.ReactNode }) {
   const { session, loading, needsOnboarding, isPatient } = useAuth()
-  if (loading) return null
+  if (loading) return <LoadingScreen />
   if (!session) return <Navigate to="/login" replace />
   if (isPatient || !needsOnboarding) return <Navigate to="/dashboard" replace />
   return <>{children}</>

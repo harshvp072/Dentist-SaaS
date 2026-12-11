@@ -11,17 +11,30 @@ import { Label } from '@/components/ui/label'
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card'
 
 const registerSchema = z.object({
-  fullName: z.string().min(2, 'Full name is required'),
-  email: z.string().email('Enter a valid email'),
-  phone: z.string().min(10, 'Enter a valid phone number'),
-  password: z.string().min(8, 'Password must be at least 8 characters'),
+  fullName:   z.string().min(2, 'Full name is required'),
+  email:      z.string().email('Enter a valid email'),
+  phone:      z.string().min(10, 'Enter a valid phone number'),
+  password:   z.string().min(8, 'Password must be at least 8 characters'),
   clinicName: z.string().min(2, 'Clinic name is required'),
-  city: z.string().min(2, 'City is required'),
-  state: z.string().min(2, 'State is required'),
-  pincode: z.string().length(6, 'Enter a valid 6-digit PIN code'),
+  city:       z.string().min(2, 'City is required'),
+  state:      z.string().min(2, 'State is required'),
+  pincode:    z.string().length(6, 'Enter a valid 6-digit PIN code'),
 })
 
 type RegisterForm = z.infer<typeof registerSchema>
+
+function friendlyError(msg: string): string {
+  const m = msg.toLowerCase()
+  if (m.includes('already registered') || m.includes('already been registered') || m.includes('422') || m.includes('unique'))
+    return 'This email is already registered. Please sign in instead.'
+  if (m.includes('rate limit') || m.includes('429'))
+    return 'Too many sign-up attempts. Please wait a few minutes and try again.'
+  if (m.includes('invalid email'))
+    return 'Please enter a valid email address.'
+  if (m.includes('password'))
+    return 'Password must be at least 8 characters.'
+  return msg
+}
 
 export function RegisterPage() {
   const { signUp } = useAuth()
@@ -36,24 +49,28 @@ export function RegisterPage() {
 
   async function handleStep1Next() {
     const valid = await trigger(['fullName', 'email', 'phone', 'password'])
-    if (valid) setStep(2)
+    if (valid) { setServerError(''); setStep(2) }
   }
 
   async function onSubmit(data: RegisterForm) {
     setServerError('')
     const { error } = await signUp(data.email, data.password, data.fullName)
+
     if (error) {
-      setServerError(error.message)
+      // Go back to step 1 so the user can change their email if it's a duplicate
+      const friendly = friendlyError(error.message)
+      setServerError(friendly)
+      if (friendly.includes('already registered')) setStep(1)
       return
     }
-    // Clinic creation is handled via Supabase trigger + Edge Function after email verification.
-    // We store onboarding data in localStorage temporarily.
+
+    // Store onboarding data for use after email verification
     localStorage.setItem('dentflow_onboarding', JSON.stringify({
       clinicName: data.clinicName,
-      city: data.city,
-      state: data.state,
-      pincode: data.pincode,
-      phone: data.phone,
+      city:       data.city,
+      state:      data.state,
+      pincode:    data.pincode,
+      phone:      data.phone,
     }))
     setRegistered(true)
   }
@@ -109,8 +126,20 @@ export function RegisterPage() {
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+
+              {/* Step 1 — Account details */}
               {step === 1 && (
                 <>
+                  {serverError && (
+                    <div className="rounded-lg bg-red-50 border border-red-200 px-3 py-2.5 text-sm text-red-600">
+                      {serverError}
+                      {serverError.includes('already registered') && (
+                        <span className="ml-1">
+                          <Link to="/login" className="font-semibold underline hover:text-red-700">Sign in →</Link>
+                        </span>
+                      )}
+                    </div>
+                  )}
                   <div className="grid grid-cols-2 gap-4">
                     <div className="col-span-2 space-y-1.5">
                       <Label>Full Name</Label>
@@ -139,6 +168,7 @@ export function RegisterPage() {
                 </>
               )}
 
+              {/* Step 2 — Clinic details */}
               {step === 2 && (
                 <>
                   <div className="grid grid-cols-2 gap-4">
@@ -171,13 +201,13 @@ export function RegisterPage() {
                   )}
 
                   <div className="flex gap-3">
-                    <Button type="button" variant="outline" className="flex-1" onClick={() => setStep(1)}>
+                    <Button type="button" variant="outline" className="flex-1" onClick={() => { setStep(1); setServerError('') }}>
                       Back
                     </Button>
                     <Button type="submit" className="flex-1" disabled={isSubmitting}>
-                      {isSubmitting ? (
-                        <><Loader2 className="h-4 w-4 animate-spin" /> Creating…</>
-                      ) : 'Create Clinic'}
+                      {isSubmitting
+                        ? <><Loader2 className="h-4 w-4 animate-spin" /> Creating…</>
+                        : 'Create Clinic'}
                     </Button>
                   </div>
                 </>
