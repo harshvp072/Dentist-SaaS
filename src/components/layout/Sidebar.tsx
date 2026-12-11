@@ -6,15 +6,15 @@ import { getInitials } from '@/lib/utils'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import {
   LayoutDashboard, Users, CalendarDays, Stethoscope, FileText,
-  Receipt, CreditCard, TrendingDown, Globe, Bell, Star,
-  BarChart3, UserCog, Package, ClipboardList, Settings, Plug,
-  ChevronLeft, ChevronRight,
+  Receipt, CreditCard, TrendingDown, Bell,
+  BarChart3, ClipboardList, Settings, Plug,
+  ChevronLeft, ChevronRight, Zap,
 } from 'lucide-react'
 
 interface NavItem  { label: string; href: string; icon: React.ComponentType<{ className?: string }> }
 interface NavGroup { section: string; items: NavItem[] }
 
-// ── Full clinic-staff navigation ─────────────────────────────────────────────
+// ── Dentist / Clinic Owner navigation (solo dentist optimised) ────────────────
 const STAFF_NAV: NavGroup[] = [
   {
     section: 'Overview',
@@ -25,6 +25,7 @@ const STAFF_NAV: NavGroup[] = [
     items: [
       { label: 'Patients',      href: '/patients',      icon: Users },
       { label: 'Appointments',  href: '/appointments',  icon: CalendarDays },
+      { label: 'Quick Book',    href: '/quick-book',    icon: Zap },
       { label: 'Treatments',    href: '/treatments',    icon: Stethoscope },
       { label: 'Prescriptions', href: '/prescriptions', icon: FileText },
     ],
@@ -40,18 +41,14 @@ const STAFF_NAV: NavGroup[] = [
   {
     section: 'Growth',
     items: [
-      { label: 'Clinic Website', href: '/website',    icon: Globe },
-      { label: 'Follow-ups',     href: '/follow-ups', icon: Bell },
-      { label: 'Reviews',        href: '/reviews',    icon: Star },
-      { label: 'Analytics',      href: '/analytics',  icon: BarChart3 },
+      { label: 'Follow-ups', href: '/follow-ups', icon: Bell },
+      { label: 'Analytics',  href: '/analytics',  icon: BarChart3 },
     ],
   },
   {
-    section: 'Management',
+    section: 'Reports',
     items: [
-      { label: 'Doctors & Staff', href: '/staff',     icon: UserCog },
-      { label: 'Inventory',       href: '/inventory', icon: Package },
-      { label: 'Reports',         href: '/reports',   icon: ClipboardList },
+      { label: 'Reports', href: '/reports', icon: ClipboardList },
     ],
   },
   {
@@ -60,12 +57,12 @@ const STAFF_NAV: NavGroup[] = [
       { label: 'Clinic Profile',  href: '/settings/clinic',        icon: Settings },
       { label: 'Subscription',    href: '/settings/subscription',  icon: CreditCard },
       { label: 'Integrations',    href: '/settings/integrations',  icon: Plug },
-      { label: 'Account',         href: '/settings/account',       icon: UserCog },
+      { label: 'Account',         href: '/settings/account',       icon: Settings },
     ],
   },
 ]
 
-// ── Receptionist — no finances, no growth, no management ─────────────────────
+// ── Receptionist ──────────────────────────────────────────────────────────────
 const RECEPTIONIST_NAV: NavGroup[] = [
   {
     section: 'Overview',
@@ -76,6 +73,7 @@ const RECEPTIONIST_NAV: NavGroup[] = [
     items: [
       { label: 'Patients',     href: '/patients',     icon: Users },
       { label: 'Appointments', href: '/appointments', icon: CalendarDays },
+      { label: 'Quick Book',   href: '/quick-book',   icon: Zap },
     ],
   },
   {
@@ -87,22 +85,23 @@ const RECEPTIONIST_NAV: NavGroup[] = [
   },
   {
     section: 'Settings',
-    items: [{ label: 'Account', href: '/settings/account', icon: UserCog }],
+    items: [{ label: 'Account', href: '/settings/account', icon: Settings }],
   },
 ]
 
-// ── Staff — read-only basics ──────────────────────────────────────────────────
+// ── Staff ─────────────────────────────────────────────────────────────────────
 const STAFF_BASIC_NAV: NavGroup[] = [
   {
     section: 'Clinic',
     items: [
       { label: 'Patients',     href: '/patients',     icon: Users },
       { label: 'Appointments', href: '/appointments', icon: CalendarDays },
+      { label: 'Quick Book',   href: '/quick-book',   icon: Zap },
     ],
   },
   {
     section: 'Settings',
-    items: [{ label: 'Account', href: '/settings/account', icon: UserCog }],
+    items: [{ label: 'Account', href: '/settings/account', icon: Settings }],
   },
 ]
 

@@ -25,6 +25,7 @@ import { PatientProfilePage }   from '@/pages/patients/PatientProfilePage'
 import { AppointmentsPage }     from '@/pages/appointments/AppointmentsPage'
 import { BookAppointmentPage }  from '@/pages/appointments/BookAppointmentPage'
 import { AppointmentDetailPage } from '@/pages/appointments/AppointmentDetailPage'
+import { QuickBookPage }        from '@/pages/appointments/QuickBookPage'
 import { InvoicesPage }         from '@/pages/invoices/InvoicesPage'
 import { CreateInvoicePage }    from '@/pages/invoices/CreateInvoicePage'
 import { InvoiceDetailPage }    from '@/pages/invoices/InvoiceDetailPage'
@@ -134,6 +135,7 @@ export default function App() {
           <Route path="/appointments"     element={<AppointmentsPage />} />
           <Route path="/appointments/new" element={<BookAppointmentPage />} />
           <Route path="/appointments/:id" element={<AppointmentDetailPage />} />
+          <Route path="/quick-book"       element={<QuickBookPage />} />
 
           {/* Clinical */}
           <Route path="/treatments"       element={<TreatmentsPage />} />

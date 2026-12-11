@@ -134,7 +134,7 @@ export function DashboardPage() {
             <Link to="/patients/new"><UserPlus className="h-4 w-4" />Add Patient</Link>
           </Button>
           <Button size="sm" asChild>
-            <Link to="/appointments/new"><CalendarDays className="h-4 w-4" />Book Appointment</Link>
+            <Link to="/quick-book"><CalendarDays className="h-4 w-4" />Quick Book</Link>
           </Button>
         </div>
       </div>
@@ -194,10 +194,10 @@ export function DashboardPage() {
           <CardHeader><CardTitle>Quick Actions</CardTitle></CardHeader>
           <CardContent className="grid grid-cols-2 gap-2">
             {[
-              { label: 'Add Patient',      href: '/patients/new',      icon: UserPlus,      color: 'bg-teal-50 text-teal-700' },
-              { label: 'Book Appointment', href: '/appointments/new',  icon: CalendarDays,  color: 'bg-blue-50 text-blue-700' },
-              { label: 'Create Invoice',   href: '/invoices/new',      icon: Receipt,       color: 'bg-purple-50 text-purple-700' },
-              { label: 'Prescription',     href: '/prescriptions/new', icon: FileText,      color: 'bg-orange-50 text-orange-700' },
+              { label: 'Quick Book',    href: '/quick-book',        icon: CalendarDays,  color: 'bg-teal-50 text-teal-700' },
+              { label: 'Add Patient',   href: '/patients/new',      icon: UserPlus,      color: 'bg-blue-50 text-blue-700' },
+              { label: 'Create Invoice', href: '/invoices/new',     icon: Receipt,       color: 'bg-purple-50 text-purple-700' },
+              { label: 'Prescription',  href: '/prescriptions/new', icon: FileText,      color: 'bg-orange-50 text-orange-700' },
             ].map(({ label, href, icon: Icon, color }) => (
               <Link
                 key={href}
