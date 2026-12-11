@@ -34,7 +34,6 @@ export function OnboardingPage() {
   const [saving, setSaving]       = useState(false)
   const [serverError, setServerError] = useState('')
 
-  // Pull any data stored during registration
   const stored = (() => {
     try { return JSON.parse(localStorage.getItem('dentflow_onboarding') ?? '{}') }
     catch { return {} }
@@ -55,71 +54,40 @@ export function OnboardingPage() {
 
   async function onSubmit(data: FormData) {
     if (!user) return
-    setSaving(true); setServerError('')
+    setSaving(true)
+    setServerError('')
+
     try {
-      // Ensure the session JWT is active before making authenticated DB calls
-      const { data: { session } } = await supabase.auth.getSession()
-      if (!session) {
-        setServerError('Session expired. Please sign in again.')
-        setSaving(false)
-        return
-      }
-
       const slug = slugify(data.clinic_name)
-
-      // 1. Create clinic
-      const { data: clinic, error: clinicErr } = await (supabase.from('clinics') as any)
-        .insert({
-          owner_id: user.id,
-          name:     data.clinic_name,
-          slug,
-          phone:    data.phone,
-          address:  data.address,
-          city:     data.city,
-          state:    data.state,
-          pincode:  data.pincode,
-          working_hours: {
-            mon: { open: data.open_time, close: data.close_time },
-            tue: { open: data.open_time, close: data.close_time },
-            wed: { open: data.open_time, close: data.close_time },
-            thu: { open: data.open_time, close: data.close_time },
-            fri: { open: data.open_time, close: data.close_time },
-            sat: { open: data.open_time, close: data.close_time },
-          },
-          is_active: true,
-        })
-        .select('id').single()
-      if (clinicErr) throw clinicErr
-
-      // 2. Add owner as clinic_member
-      const { error: memberErr } = await (supabase.from('clinic_members') as any).insert({
-        clinic_id: clinic.id,
-        user_id:   user.id,
-        role:      'clinic_owner',
-        is_active: true,
-      })
-      if (memberErr) throw memberErr
-
-      // 3. Create trial subscription
-      const { data: plan } = await supabase.from('subscription_plans')
-        .select('id').eq('slug', 'starter').single()
-
-      if (plan) {
-        const trialEnd = new Date()
-        trialEnd.setDate(trialEnd.getDate() + 14)
-        await (supabase.from('subscriptions') as any).insert({
-          clinic_id:    clinic.id,
-          plan_id:      (plan as { id: string }).id,
-          status:       'trial',
-          trial_ends_at: trialEnd.toISOString(),
-        })
+      const workingHours = {
+        mon: { open: data.open_time, close: data.close_time },
+        tue: { open: data.open_time, close: data.close_time },
+        wed: { open: data.open_time, close: data.close_time },
+        thu: { open: data.open_time, close: data.close_time },
+        fri: { open: data.open_time, close: data.close_time },
+        sat: { open: data.open_time, close: data.close_time },
       }
 
-      // 4. Create website settings record
-      await (supabase.from('clinic_website_settings') as any).insert({
-        clinic_id:    clinic.id,
-        is_published: false,
+      // Use SECURITY DEFINER RPC to bypass RLS — avoids race condition where
+      // the JWT may not yet be recognised by the RLS policy on the clinics table.
+      const { data: result, error: rpcErr } = await (supabase as any).rpc('create_clinic_for_user', {
+        p_user_id:       user.id,
+        p_name:          data.clinic_name,
+        p_slug:          slug,
+        p_phone:         data.phone,
+        p_address:       data.address,
+        p_city:          data.city,
+        p_state:         data.state,
+        p_pincode:       data.pincode,
+        p_working_hours: workingHours,
       })
+
+      if (rpcErr) throw rpcErr
+
+      const res = result as { success: boolean; error?: string }
+      if (!res?.success) {
+        throw new Error(res?.error ?? 'Failed to create clinic')
+      }
 
       localStorage.removeItem('dentflow_onboarding')
       await refreshProfile()
@@ -135,7 +103,6 @@ export function OnboardingPage() {
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-teal-50 via-white to-slate-50 p-4">
       <div className="w-full max-w-lg">
 
-        {/* Brand */}
         <div className="flex items-center justify-center gap-2 mb-8">
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-600 text-white">
             <Stethoscope className="h-5 w-5" />
@@ -190,7 +157,6 @@ export function OnboardingPage() {
                 </div>
               </div>
 
-              {/* Working hours */}
               <div className="space-y-2">
                 <Label className="flex items-center gap-2">
                   <Clock className="h-3.5 w-3.5 text-slate-400" /> Working Hours
